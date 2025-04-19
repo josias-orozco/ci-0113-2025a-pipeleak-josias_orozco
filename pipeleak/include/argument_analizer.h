@@ -1,0 +1,37 @@
+// Copyright 2025 Josías Orozco <josias.orozco@ucr.ac.cr> CC-BY-4.0
+#ifndef ARGUMENT_ANALYZER_H
+#define ARGUMENT_ANALYZER_H
+
+#include <stdbool.h>
+
+// Tipos de opciones.
+typedef enum {
+  action_invalid,
+  action_validate,
+  action_convert,
+  action_help
+} action_type;
+
+// Registro de argumentos.
+struct arguments {
+  action_type action;
+
+  bool is_input_binary;
+  bool is_output_binary;
+  char* file_input;
+  char* file_output;
+};
+
+// Typedef para un registro de argumentos.
+typedef struct arguments arg_data_t;
+
+// Funcion para analizar argumentos.
+int analyze_arguments(int argc, char* argv[]);
+
+// Funcion para imprimir ayuda en salida estandar.
+void print_help(void);
+
+// Funcion para definir el tipo de opcion ingresado.
+action_type get_action(char* action);
+
+#endif
