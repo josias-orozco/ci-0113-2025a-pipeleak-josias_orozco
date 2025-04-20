@@ -4,42 +4,39 @@
 
 #include <stdlib.h>
 
+#include <stdbool.h>
+
+// Direcciones representadas de forma numerica.
 #define NORTH 'N'
 #define SOUTH 'S'
-#define WEST  'W'
-#define EAST  'E'
+#define EAST 'E'
+#define WEST 'W'
+
+typedef unsigned int uint_t;
 
 struct pipe {
   char id;
-  bool opening_N;
-  bool opening_S;
-  bool opening_W;
-  bool opening_E;
+  // Openings dependiendo de su direccionalidad.
+  bool openings[4];
 };
 
 struct source {
-  int row_position;
-  int col_position;
-  bool facing_N;
-  bool facing_S;
-  bool facing_W;
-  bool facing_E;
+  uint_t row_position;
+  uint_t col_position;
+  char facing;
 };
 
 struct drain {
-  int row_position;
-  int col_position;
-  bool facing_N;
-  bool facing_S;
-  bool facing_W;
-  bool facing_E;
+  uint_t row_position;
+  uint_t col_position;
+  char facing;
 };
 
 struct level {
-  size_t rows;
-  size_t cols;
-  size_t sources_amount;
-  size_t drains_amount;
+  uint_t rows;
+  uint_t cols;
+  uint_t sources_amount;
+  uint_t drains_amount;
 
   pipe_t** map;
   source_t* sources;
@@ -51,8 +48,8 @@ typedef struct source source_t;
 typedef struct drain drain_t;
 typedef struct level level_t;
 
-pipe_t** create_pipe_matrix(const size_t rows, const size_t cols);
-void destroy_pipe_matrix(pipe_t** matrix, const size_t rows);
-pipe_t id_to_pipe(char id);
+pipe_t** create_pipe_matrix(const uint_t rows, const uint_t cols);
+void destroy_pipe_matrix(pipe_t** matrix, const uint_t rows);
+pipe_t id_to_pipe(uint_t pipe_id);
 
 #endif
