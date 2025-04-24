@@ -6,10 +6,10 @@
 
 // Tipos de opciones.
 typedef enum {
-  action_invalid,
-  action_validate,
-  action_convert,
-  action_help
+  action_invalid,  // 0
+  action_validate,  // 1
+  action_convert,  // 2
+  action_help  // 3
 } action_type;
 
 // Registro de argumentos.
@@ -20,6 +20,8 @@ struct arguments {
   bool is_output_binary;
   char* file_input;
   char* file_output;
+  bool input_checked;
+  bool output_checked;
 };
 
 // Typedef para un registro de argumentos.
