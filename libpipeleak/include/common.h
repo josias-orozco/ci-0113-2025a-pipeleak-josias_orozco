@@ -2,29 +2,29 @@
 #ifndef COMMON_H
 #define COMMON_H
 
+#include <stdint.h>
+
 // Direcciones representadas de forma numerica.
 #define NORTH 'N'
 #define SOUTH 'S'
 #define EAST 'E'
 #define WEST 'W'
 
-typedef unsigned int uint_t;
-
 struct pipe {
-  uint_t id;
+  uint32_t id;
   // Openings dependiendo de su direccionalidad.
   bool openings[4];
 };
 
 struct hydrant {
-  uint_t row_position;
-  uint_t col_position;
+  uint32_t row_position;
+  uint32_t col_position;
   char facing;
 };
 
 struct drain {
-  uint_t row_position;
-  uint_t col_position;
+  uint32_t row_position;
+  uint32_t col_position;
   char facing;
 };
 
@@ -33,10 +33,10 @@ typedef struct hydrant hydrant_t;
 typedef struct drain drain_t;
 
 struct level {
-  uint_t rows;
-  uint_t cols;
-  uint_t hydrants_amount;
-  uint_t drains_amount;
+  uint32_t rows;
+  uint32_t cols;
+  uint32_t hydrants_amount;
+  uint32_t drains_amount;
 
   pipe_t** map;
   hydrant_t* hydrants;
@@ -46,10 +46,14 @@ struct level {
 typedef struct level level_t;
 
 int create_level_txt(char* file_name, level_t* level);
-int create_level_binary(char* sfile_name, level_t* level);
+int create_level_bin_file(char* sfile_name, level_t* level);
+int create_level_bin_standard(level_t* level);
 
-void destroy_pipe_matrix(pipe_t** matrix, const uint_t rows);
-pipe_t** create_pipe_matrix(const uint_t rows, const uint_t cols);
-pipe_t id_to_pipe(uint_t pipe_id);
+pipe_t** create_pipe_matrix(const uint32_t rows, const uint32_t cols);
+void destroy_pipe_matrix(pipe_t** matrix, const uint32_t rows);
+
+pipe_t id_to_pipe(uint32_t pipe_id);
+void print_hex_le(uint32_t number);
+uint32_t read_hex_unsigned_int();
 
 #endif

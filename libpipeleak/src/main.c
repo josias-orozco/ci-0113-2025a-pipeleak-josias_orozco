@@ -13,7 +13,6 @@ int main() {
       .drains = NULL,
       .hydrants = NULL
     };
-
-  validate_level_text("tests/input00.txt", NULL, &level);
+  validate_level_binary_standard(NULL, false, &level);
   return 0;
 }
