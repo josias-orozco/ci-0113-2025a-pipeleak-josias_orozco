@@ -33,14 +33,35 @@ int run_progam(int argc, char* argv[]) {
     .hydrants = NULL
   };
 
+  // Análisis de argumentos.
   error = analyze_arguments(argc, argv);
-  if (error != EXIT_FAILURE) {
+  if (error = EXIT_FAILURE) {
+    return error;
+  }
+
+  if (args.action == action_validate) {
     // Entrada estándar.
     if (args.file_input == NULL) {
-      
-     
-    } else if (args.file_input != NULL) {  // Entrada de archivo
-      
-    } 
-
+      if (args.is_input_binary) {
+        error = validate_level_binary_standard();  // TODO(ME)
+      } else {
+        error = validate_level_text(NULL, args.file_output,
+          args.is_output_binary, &level);
+      }
+    // Entrada .txt
+    } else if (args.file_input != NULL && args.is_input_binary == false) {
+      error = validate_level_text(args.file_input, args.file_output,
+        args.is_output_binary, &level);
+    // Entrada .bin
+    } else if (args.file_input != NULL && args.is_input_binary) {
+      error = validate_level_binary();  // TODO(ME)
+    }
+  } else if (args.action == action_convert) {
+    // convert.
+  } else if (args.action == action_help) {
+    print_help();
+    error = EXIT_FAILURE;
   }
+
+  return error;
+}
