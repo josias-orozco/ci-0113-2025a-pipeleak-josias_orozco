@@ -14,13 +14,17 @@ int create_level_txt(char* file_name, level_t* level) {
   FILE* file = (file_name != NULL) ? fopen(file_name, "r"): stdin;
 
   if (file_name == NULL) {
-    printf("level data format:\n");
-    printf("rows columns hydrants_amount drains_amount\n");
+    printf("**Standard Text Level Reading**\n");
+    printf("Level data format:\n\n");
+
+    printf("[Initial data]: rows columns hydrants_amount drains_amount\n");
     printf("(empty line)\n");
-    printf("[hydrant (one per line)]: row column facing\n");
+    printf("[Hydrant (one per line)]: row column facing\n");
     printf("[drain (one per line)]: row column facing\n");
     printf("(empty line)\n");
-    printf("hex format pipe matrix, following (row x col structure)\n");
+    printf("[Pipe matrix]:\n");
+    printf("[Each cell represented by one hex character (0-F)]\n");
+    printf("[Follow the structure: rows x cols]\n\n");
   }
 
   // Lectura de datos iniciales del nivel.
@@ -286,6 +290,27 @@ int create_level_bin_file(char* file_name, level_t* level) {
 // Función para crear un nivel a partir de la entrada estandar binaria.
 int create_level_bin_standard(level_t* level) {
   int error = EXIT_SUCCESS;
+
+  printf("**Standard Binary Level Reading**\n");
+  printf("Level data format:\n\n");
+
+  printf("- Each line must contain exactly 16 bytes (formatted as 'xx'),"
+    " unless the file ends earlier.\n");
+  printf("- All numbers are stored in little-endian format.\n\n");
+
+  printf("Initial data:\n");
+  printf("[4B 4B 4B 4B] => rows, cols, hydrants_amount, drains_amount\n\n");
+
+  printf("Hydrant data (for each hydrant):\n");
+  printf("[4B 4B 1B] => row, column, direction (ASCII value)\n\n");
+
+  printf("Drain data (for each drain):\n");
+  printf("[4B 4B 1B] => row, column, direction (ASCII value)\n\n");
+
+  printf("Matrix data (for each cell):\n");
+  printf("Each byte contains two matrix cells, packed as two 4-bit values"
+    " (values 0-F).\n");
+  printf("High nibble: first cell; Low nibble: second cell.\n\n");
 
   // Lectura de valores iniciales.
   level->rows = read_hex_unsigned_int();
