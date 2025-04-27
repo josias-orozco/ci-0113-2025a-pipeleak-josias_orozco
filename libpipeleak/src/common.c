@@ -1,9 +1,10 @@
 // Copyright 2025 Josías Orozco <josias.orozco@ucr.ac.cr> CC-BY-4.0
 #include <stdlib.h>
 #include <stdbool.h>
-#include <common.h>
 #include <stdio.h>
 #include <stdint.h>
+
+#include "common.h"
 
 // Funcion para crear un nivel a partir de texto.
 int create_level_txt(char* file_name, level_t* level) {
@@ -22,31 +23,20 @@ int create_level_txt(char* file_name, level_t* level) {
     printf("hex format pipe matrix, following (row x col structure)\n");
   }
 
-  // TODO(me): posiblemente innecesario, verificar.
-  if (file == NULL) {
-    if (file_name != NULL) {
-        fprintf(stderr, "error: failed to load file [%s]\n", file_name);
-    } else {
-        fprintf(stderr, "error: invalid data.\n");
-    }
-    error = EXIT_FAILURE;
-    return error;
-  }
-
   // Lectura de datos iniciales del nivel.
   if (fscanf(file, "%u %u %u %u\n", &level->rows, &level->cols,
     &level->hydrants_amount, &level->drains_amount) != 4)  {
-      fprintf(stderr, "error: invalid data.\n");
+    fprintf(stderr, "error: invalid data.\n");
 
-      if (file_name != NULL) {
-        fclose(file);
-      }
-      error = EXIT_FAILURE;
-      return error;  // Evita la creación del nivel.
+    if (file_name != NULL) {
+      fclose(file);
+    }
+
+    return EXIT_FAILURE;  // Evita la creación del nivel.
   }
 
 
-  // Designacion de memoria para las estructuras de datos.
+  // Designación de memoria para las estructuras de datos.
   level->map = create_pipe_matrix(level->rows, level->cols);
   level->hydrants = (hydrant_t*)calloc(level->hydrants_amount,
     sizeof(hydrant_t));
@@ -64,10 +54,9 @@ int create_level_txt(char* file_name, level_t* level) {
 
     if (fscanf(file, "%u %u %c\n", &hydrant_aux.row_position,
       &hydrant_aux.col_position, &direction) != 3) {
-        fprintf(stderr, "error: invalid hydrant format %u.\n", i + 1);
-        if (file_name != NULL) fclose(file);
-        error = EXIT_FAILURE;
-        return error;
+      fprintf(stderr, "error: invalid hydrant format %u.\n", i + 1);
+      if (file_name != NULL) fclose(file);
+      return EXIT_FAILURE;
     }
 
     if (hydrant_aux.row_position == 1 ||
@@ -81,16 +70,14 @@ int create_level_txt(char* file_name, level_t* level) {
         case 'W': hydrant_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->hydrants[i] = hydrant_aux;
     } else {
       fprintf(stderr, "error: invalid hydrant (%u, %u)\n",
         hydrant_aux.row_position, hydrant_aux.col_position);
       if (file_name != NULL) fclose(file);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -106,10 +93,9 @@ int create_level_txt(char* file_name, level_t* level) {
 
     if (fscanf(file, "%u %u %c\n", &drain_aux.row_position,
       &drain_aux.col_position, &direction) != 3) {
-        fprintf(stderr, "error: invalid drain format. %u.\n", i + 1);
-        if (file_name != NULL) fclose(file);
-        error = EXIT_FAILURE;
-        return error;
+      fprintf(stderr, "error: invalid drain format. %u.\n", i + 1);
+      if (file_name != NULL) fclose(file);
+      return EXIT_FAILURE;
     }
     if (drain_aux.row_position == 1 ||
       drain_aux.row_position == level->rows ||
@@ -122,16 +108,14 @@ int create_level_txt(char* file_name, level_t* level) {
         case 'W': drain_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->drains[i] = drain_aux;
     } else {
       fprintf(stderr, "error: invalid drain (%u, %u)\n",
         drain_aux.row_position, drain_aux.col_position);
       if (file_name != NULL) fclose(file);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -142,13 +126,12 @@ int create_level_txt(char* file_name, level_t* level) {
       if (fscanf(file, "%x", &id_aux) != 1) {
         fprintf(stderr, "error: invalid matrix format.\n");
         if (file_name != NULL) fclose(file);
-        error = EXIT_FAILURE;
-        return error;  // Evita la creación del nivel.
+        return EXIT_FAILURE;
       }
-
       level->map[i][j] = id_to_pipe(id_aux);
     }
   }
+
   fclose(file);
   return error;
 }
@@ -159,11 +142,15 @@ int create_level_bin_file(char* file_name, level_t* level) {
   FILE* file = fopen(file_name, "rb");
 
   // Lectura de valores iniciales.
-  fread(&level->rows, sizeof(uint32_t), 1, file);
-  fread(&level->cols, sizeof(uint32_t), 1, file);
-  fread(&level->hydrants_amount, sizeof(uint32_t), 1, file);
-  fread(&level->drains_amount, sizeof(uint32_t), 1, file);
-
+  if (fread(&level->rows, sizeof(uint32_t), 1, file) != 1 ||
+    fread(&level->cols, sizeof(uint32_t), 1, file) != 1 ||
+    fread(&level->hydrants_amount, sizeof(uint32_t), 1, file) != 1 ||
+    fread(&level->drains_amount, sizeof(uint32_t), 1, file) != 1) {
+    fprintf(stderr, "error: failed to read level initial data.\n");
+    fclose(file);
+    error = EXIT_FAILURE;
+    return error;
+  }
 
   // Designacion de memoria para las estructuras de datos.
   level->map = create_pipe_matrix(level->rows, level->cols);
@@ -181,10 +168,14 @@ int create_level_bin_file(char* file_name, level_t* level) {
     };
     char direction;
 
+    if (fread(&hydrant_aux.row_position, sizeof(uint32_t), 1, file) != 1 ||
+      fread(&hydrant_aux.col_position, sizeof(uint32_t), 1, file) != 1 ||
+      fread(&direction, sizeof(uint8_t), 1, file) != 1) {
+      fprintf(stderr, "error: failed to read hydrant [%u] data.\n", i + 1);
 
-    fread(&hydrant_aux.row_position, sizeof(uint32_t), 1, file);
-    fread(&hydrant_aux.col_position, sizeof(uint32_t), 1, file);
-    fread(&direction, sizeof(uint8_t), 1, file);
+      fclose(file);
+      return EXIT_FAILURE;
+    }
 
     if (hydrant_aux.row_position == 1 ||
       hydrant_aux.row_position == level->rows ||
@@ -197,16 +188,14 @@ int create_level_bin_file(char* file_name, level_t* level) {
         case 'W': hydrant_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->hydrants[i] = hydrant_aux;
     } else {
       fprintf(stderr, "error: invalid hydrant (%u, %u)\n",
         hydrant_aux.row_position, hydrant_aux.col_position);
       if (file_name != NULL) fclose(file);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -220,9 +209,14 @@ int create_level_bin_file(char* file_name, level_t* level) {
     };
     char direction;
 
-    fread(&drain_aux.row_position, sizeof(uint32_t), 1, file);
-    fread(&drain_aux.col_position, sizeof(uint32_t), 1, file);
-    fread(&direction, sizeof(uint8_t), 1, file);
+    if (fread(&drain_aux.row_position, sizeof(uint32_t), 1, file) != 1 ||
+      fread(&drain_aux.col_position, sizeof(uint32_t), 1, file) != 1 ||
+      fread(&direction, sizeof(uint8_t), 1, file) != 1) {
+      fprintf(stderr, "error: failed to read drain [%u] data.\n", i + 1);
+
+      fclose(file);
+      return EXIT_FAILURE;
+    }
 
     if (drain_aux.row_position == 1 ||
       drain_aux.row_position == level->rows ||
@@ -235,16 +229,14 @@ int create_level_bin_file(char* file_name, level_t* level) {
         case 'W': drain_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->drains[i] = drain_aux;
     } else {
       fprintf(stderr, "error: invalid drain (%u, %u)\n",
         drain_aux.row_position, drain_aux.col_position);
       if (file_name != NULL) fclose(file);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -252,6 +244,7 @@ int create_level_bin_file(char* file_name, level_t* level) {
   uint32_t cell_amount = level->rows * level->cols;
   uint32_t bytes_needed = (cell_amount + 1) / 2;
 
+  // Array para almacenar cada byte.
   uint8_t* buffer = (uint8_t*)calloc(bytes_needed, sizeof(uint8_t));
   if (buffer == NULL) {
     fprintf(stderr, "error: matrix buffer memory allocation failed.");
@@ -260,25 +253,25 @@ int create_level_bin_file(char* file_name, level_t* level) {
     return error;
   }
 
-  // Leer los datos de la matriz.
+  // Leer los bytes de la matriz.
   if (fread(buffer, sizeof(uint8_t), bytes_needed, file) != bytes_needed) {
     fprintf(stderr, "error: invalid matrix format.\n");
     free(buffer);
     fclose(file);
     return EXIT_FAILURE;
   }
-
+  // Recorre cada byte del array.
   uint32_t buffer_index = 0;
   for (uint32_t i = 0; i < level->rows; ++i) {
     for (uint32_t j = 0; j < level->cols; ++j) {
       uint32_t byte = buffer[buffer_index / 2];
       uint32_t nibble;
 
-      // Divide el byte en dos partes.
+      // Determina el nibble del byte.
       if (buffer_index % 2 == 0) {
         nibble = (byte >> 4) & 0x0F;  // Parte alta del byte
       } else {
-        nibble = byte & 0x0F;        // Parte baja del byte
+        nibble = byte & 0x0F;  // Parte baja del byte
       }
 
       level->map[i][j] = id_to_pipe(nibble);
@@ -300,7 +293,7 @@ int create_level_bin_standard(level_t* level) {
   level->hydrants_amount = read_hex_unsigned_int();
   level->drains_amount = read_hex_unsigned_int();
 
-  // Designacion de memoria para las estructuras de datos.
+  // Designación de memoria para las estructuras de datos.
   level->map = create_pipe_matrix(level->rows, level->cols);
   level->hydrants = (hydrant_t*)calloc(level->hydrants_amount,
     sizeof(hydrant_t));
@@ -309,7 +302,7 @@ int create_level_bin_standard(level_t* level) {
 
   // Almacena la información de los hidrantes.
   for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
-    // Auxiliar para almacenar los hidrantes..
+    // Auxiliar para almacenar los hidrantes.
     hydrant_t hydrant_aux = {
       .row_position = 0,
       .col_position = 0,
@@ -320,7 +313,10 @@ int create_level_bin_standard(level_t* level) {
     // Lectura de cada hidrante.
     hydrant_aux.row_position = read_hex_unsigned_int();
     hydrant_aux.col_position = read_hex_unsigned_int();
-    fscanf(stdin, "%2hhx", (unsigned char*)&direction);
+    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1) {
+      fprintf(stderr, "error: failed to read hydrant [%u] data.\n", i + 1);
+      return EXIT_FAILURE;
+    }
 
     if (hydrant_aux.row_position == 1 ||
       hydrant_aux.row_position == level->rows ||
@@ -333,15 +329,13 @@ int create_level_bin_standard(level_t* level) {
         case 'W': hydrant_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->hydrants[i] = hydrant_aux;
     } else {
       fprintf(stderr, "error: invalid hydrant (%u, %u)\n",
         hydrant_aux.row_position, hydrant_aux.col_position);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -358,7 +352,10 @@ int create_level_bin_standard(level_t* level) {
     // Lectura de cada drenaje.
     drain_aux.row_position = read_hex_unsigned_int();
     drain_aux.col_position = read_hex_unsigned_int();
-    fscanf(stdin, "%2hhx", (unsigned char*)&direction);
+    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1) {
+      fprintf(stderr, "error: failed to read drain [%u] data.\n", i + 1);
+      return EXIT_FAILURE;
+    }
 
     if (drain_aux.row_position == 1 ||
       drain_aux.row_position == level->rows ||
@@ -371,23 +368,21 @@ int create_level_bin_standard(level_t* level) {
         case 'W': drain_aux.facing = 'W'; break;
         default:
           fprintf(stderr, "error: invalid direction: '%c'.\n", direction);
-          error = EXIT_FAILURE;
-          return error;
+          return EXIT_FAILURE;
       }
       level->drains[i] = drain_aux;
     } else {
       fprintf(stderr, "error: invalid drain (%u, %u)\n",
         drain_aux.row_position, drain_aux.col_position);
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
   // Lectura de la matriz.
-  uint32_t cell_amount = level->rows * level->cols;
-  uint32_t bytes_needed = (cell_amount + 1) / 2;
 
   // Array para almacenar los datos de la matriz.
+  uint32_t cell_amount = level->rows * level->cols;
+  uint32_t bytes_needed = (cell_amount + 1) / 2;
   uint8_t* buffer = (uint8_t*)calloc(bytes_needed, sizeof(uint8_t));
   if (!buffer) {
     fprintf(stderr, "error: memory allocation failed.\n");
@@ -398,8 +393,7 @@ int create_level_bin_standard(level_t* level) {
   for (uint32_t i = 0; i < bytes_needed; ++i) {
     if (fscanf(stdin, "%2hhx", &buffer[i]) != 1) {
       fprintf(stderr, "error: failed to read hex input.\n");
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_FAILURE;
     }
   }
 
@@ -428,7 +422,7 @@ pipe_t** create_pipe_matrix(const uint32_t rows, const uint32_t cols) {
     for (size_t i = 0; i < rows; ++i) {
       matrix[i] = (pipe_t*)calloc(cols, sizeof(pipe_t));
       if (matrix[i] == NULL) {
-        // Liberar memoria.
+        // Liberación de memoria.
         destroy_pipe_matrix(matrix, i - 1);
         matrix = NULL;
         break;
@@ -460,13 +454,25 @@ pipe_t id_to_pipe(uint32_t pipe_id) {
 }
 
 // Función para imprimir números de 4 bytes en hex little endian.
-void print_hex_le(uint32_t number) {
+void print_hex_le(uint32_t number, int* counter) {
   // Convierte el puntero a un número en un array de bytes.
   uint8_t* bytes = (uint8_t*)&number;
 
-  // Imprime el array byte por byte en hex.
-  for (int i = 0; i < 4; i++) {
+  if (counter == NULL) {
+    // Imprime el array byte por byte en hex.
+    for (int i = 0; i < 4; i++) {
       fprintf(stdout, "%02X ", bytes[i]);
+    }
+  } else {
+    // Imprime el array byte por byte en hex.
+    for (int i = 0; i < 4; i++) {
+      if (*counter == 16) {
+        fprintf(stdout, "\n");
+        *counter = 0;
+      }
+      fprintf(stdout, "%02X ", bytes[i]);
+      (*counter)++;
+    }
   }
 }
 
@@ -475,6 +481,7 @@ uint32_t read_hex_unsigned_int() {
   uint8_t buffer[4];
   uint32_t value = 0;
 
+  // Lectura del número byte por byte.
   int counter = 0;
   while (fscanf(stdin, "%2hhx", &buffer[counter]) == 1) {
     counter++;

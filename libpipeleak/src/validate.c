@@ -5,15 +5,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <validate.h>
-#include <common.h>
+#include "validate.h"
+#include "common.h"
 
 // Función para validar un nivel con entrada textual.
 int validate_level_text(char* file_name, char* file_output, bool ob,
   level_t* level) {
   int error = EXIT_SUCCESS;
 
-  // Crea el nivel.
+  // Lectura del nivel a analizar.
   error = create_level_txt(file_name, level);
   if (error == EXIT_FAILURE) {
     fprintf(stderr, "error: failed to load level.\n");
@@ -23,11 +23,10 @@ int validate_level_text(char* file_name, char* file_output, bool ob,
   // Validación del nivel.
   flow_analyzer(level, file_output, ob);
 
-  // Libera memoria.
+  // Liberación de memoria.
   free(level->hydrants);
   free(level->drains);
   destroy_pipe_matrix(level->map, level->rows);
-
   return error;
 }
 
@@ -36,6 +35,7 @@ int validate_level_binary_file(char* file_name, char* file_output, bool ob,
   level_t* level) {
   int error = EXIT_SUCCESS;
 
+  // Lectura del nivel a analizar.
   error = create_level_bin_file(file_name, level);
   if (error == EXIT_FAILURE) {
     fprintf(stderr, "error: failed to load level\n");
@@ -45,11 +45,10 @@ int validate_level_binary_file(char* file_name, char* file_output, bool ob,
   // Validación del nivel.
   flow_analyzer(level, file_output, ob);
 
-  // Libera memoria.
+  // Liberación de memoria.
   free(level->hydrants);
   free(level->drains);
   destroy_pipe_matrix(level->map, level->rows);
-
   return error;
 }
 
@@ -58,6 +57,7 @@ int validate_level_binary_standard(char* file_output, bool ob,
   level_t* level) {
   int error = EXIT_SUCCESS;
 
+  // Lectura del nivel a analizar.
   error = create_level_bin_standard(level);
   if (error == EXIT_FAILURE) {
     fprintf(stderr, "error: failed to load level\n");
@@ -67,56 +67,55 @@ int validate_level_binary_standard(char* file_output, bool ob,
   // Validación del nivel.
   flow_analyzer(level, file_output, ob);
 
-  // Libera memoria.
+  // Liberación de memoria.
   free(level->hydrants);
   free(level->drains);
   destroy_pipe_matrix(level->map, level->rows);
-
   return error;
 }
 
 // Función para analizar un nivel.
 void flow_analyzer(level_t* level, char* file_output, bool ob) {
   bool leak = false;
-  // Analisis de cada pipe.
+  // Análisis de cada pipe.
   for (uint32_t i = 0; i < level->rows; ++i) {
     for (uint32_t j = 0; j < level->cols; ++j) {
       if (level->map[i][j].openings[0]) {
         if (i == 0) {
           bool dead_end = true;
           bool found = false;
-          // Verifica si conecta con un hydrant
+          // Verifica si conecta con un hidrante.
           for (uint32_t k = 0; k < level->hydrants_amount; ++k) {
             if (i == level->hydrants[k].row_position - 1
               && j == level->hydrants[k].col_position - 1) {
               if (level->hydrants[k].facing == NORTH) {
+                dead_end = false;
+                break;
+              } else {
+                if (file_output == NULL) {
+                  leak_reporter(i + 1, j + 1, NORTH, file_output, ob);
+                  found = true;
+                  leak = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (dead_end && !found) {
+            // Verifica si conecta con un drenaje.
+            for (uint32_t k = 0; k < level->drains_amount; ++k) {
+              if (i == level->drains[k].row_position - 1
+                && j == level->drains[k].col_position - 1) {
+                if (level->drains[k].facing == NORTH) {
                   dead_end = false;
                   break;
-              } else {
+                } else {
                   if (file_output == NULL) {
                     leak_reporter(i + 1, j + 1, NORTH, file_output, ob);
                     found = true;
                     leak = true;
                     break;
                   }
-              }
-            }
-          }
-          if (dead_end && !found) {
-            // Verifica si conecta con un drain.
-            for (uint32_t k = 0; k < level->drains_amount; ++k) {
-              if (i == level->drains[k].row_position - 1
-                && j == level->drains[k].col_position - 1) {
-                if (level->drains[k].facing == NORTH) {
-                    dead_end = false;
-                    break;
-                } else {
-                    if (file_output == NULL) {
-                      leak_reporter(i + 1, j + 1, NORTH, file_output, ob);
-                      found = true;
-                      leak = true;
-                      break;
-                    }
                 }
               }
             }
@@ -130,7 +129,7 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-          // Verifica si el hydrant o drain tienen leaks.
+          // Verifica si el hydrante o el drenaje tiene leaks.
           hydrant_leak_check(level, i, j, &leak, NORTH, ob, file_output);
           drain_leak_check(level, i, j, &leak, NORTH, ob, file_output);
       }
@@ -138,39 +137,39 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
         if (j + 1 >= level->cols) {
           bool dead_end = true;
           bool found = false;
-          // Verifica si conecta con un hydrant
+          // Verifica si conecta con un hidrante.
           for (uint32_t k = 0; k < level->hydrants_amount; ++k) {
             if (i == level->hydrants[k].row_position - 1
               && j == level->hydrants[k].col_position - 1) {
               if (level->hydrants[k].facing == EAST) {
-                  dead_end = false;
+                dead_end = false;
+                leak = true;
+                break;
+              } else {
+                if (file_output == NULL) {
+                  leak_reporter(i + 1, j + 1, EAST, file_output, ob);
+                  found = true;
                   leak = true;
                   break;
-              } else {
+                }
+              }
+            }
+          }
+          if (dead_end && !found) {
+            // Verifica si conecta con un drenaje.
+            for (uint32_t k = 0; k < level->drains_amount; ++k) {
+              if (i == level->drains[k].row_position - 1
+                && j == level->drains[k].col_position - 1) {
+                if (level->drains[k].facing == EAST) {
+                  dead_end = false;
+                  break;
+                } else {
                   if (file_output == NULL) {
                     leak_reporter(i + 1, j + 1, EAST, file_output, ob);
                     found = true;
                     leak = true;
                     break;
                   }
-              }
-            }
-          }
-          if (dead_end && !found) {
-            // Verifica si conecta con un drain.
-            for (uint32_t k = 0; k < level->drains_amount; ++k) {
-              if (i == level->drains[k].row_position - 1
-                && j == level->drains[k].col_position - 1) {
-                if (level->drains[k].facing == EAST) {
-                    dead_end = false;
-                    break;
-                } else {
-                    if (file_output == NULL) {
-                      leak_reporter(i + 1, j + 1, EAST, file_output, ob);
-                      found = true;
-                      leak = true;
-                      break;
-                    }
                 }
               }
             }
@@ -184,52 +183,52 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-          if (j + 1 < level->cols) {
-            if (level->map[i][j + 1].openings[3]) {
-              leak_reporter(i + 1, j + 1, EAST, file_output, ob);
-              level->map[i][j + 1].openings[3] = false;
-            }
+        if (j + 1 < level->cols) {
+          if (level->map[i][j + 1].openings[3]) {
+            leak_reporter(i + 1, j + 1, EAST, file_output, ob);
+            level->map[i][j + 1].openings[3] = false;
           }
-          // Verifica si el hydrant o drain tienen leaks.
-          hydrant_leak_check(level, i, j, &leak, EAST, ob, file_output);
-          drain_leak_check(level, i, j, &leak, EAST, ob, file_output);
+        }
+        // Verifica si el hidrante o el drain tiene leaks.
+        hydrant_leak_check(level, i, j, &leak, EAST, ob, file_output);
+        drain_leak_check(level, i, j, &leak, EAST, ob, file_output);
       }
       if (level->map[i][j].openings[2]) {
         if (i + 1 >= level->rows) {
           bool dead_end = true;
           bool found = false;
-          // Verifica si conecta con un hydrant
+          // Verifica si conecta con un hidrante
           for (uint32_t k = 0; k < level->hydrants_amount; ++k) {
             if (i == level->hydrants[k].row_position - 1
               && j == level->hydrants[k].col_position - 1) {
               if (level->hydrants[k].facing == SOUTH) {
+                dead_end = false;
+                break;
+              } else {
+                if (file_output == NULL) {
+                  leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
+                  found = true;
+                  leak = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (dead_end && !found) {
+            // Verifica si conecta con un drenaje.
+            for (uint32_t k = 0; k < level->drains_amount; ++k) {
+              if (i == level->drains[k].row_position - 1
+                && j == level->drains[k].col_position - 1) {
+                if (level->drains[k].facing == SOUTH) {
                   dead_end = false;
                   break;
-              } else {
+                } else {
                   if (file_output == NULL) {
                     leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
                     found = true;
                     leak = true;
                     break;
                   }
-              }
-            }
-          }
-          if (dead_end && !found) {
-            // Verifica si conecta con un drain.
-            for (uint32_t k = 0; k < level->drains_amount; ++k) {
-              if (i == level->drains[k].row_position - 1
-                && j == level->drains[k].col_position - 1) {
-                if (level->drains[k].facing == SOUTH) {
-                    dead_end = false;
-                    break;
-                } else {
-                    if (file_output == NULL) {
-                      leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
-                      found = true;
-                      leak = true;
-                      break;
-                    }
                 }
               }
             }
@@ -243,15 +242,15 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-          if (i + 1 < level->rows) {
-            if (level->map[i + 1][j].openings[0]) {
-              leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
-              level->map[i + 1][j].openings[0] = false;
-            }
+        if (i + 1 < level->rows) {
+          if (level->map[i + 1][j].openings[0]) {
+            leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
+            level->map[i + 1][j].openings[0] = false;
           }
-          // Verifica si el hydrant o drain tienen leaks.
-          hydrant_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
-          drain_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
+        }
+        // Verifica si el hidrante o el drain tiene leaks.
+        hydrant_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
+        drain_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
       }
       if (level->map[i][j].openings[3]) {
         if (j == 0) {
@@ -262,33 +261,33 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
             if (i == level->hydrants[k].row_position - 1
               && j == level->hydrants[k].col_position - 1) {
               if (level->hydrants[k].facing == WEST) {
+                dead_end = false;
+                break;
+              } else {
+                if (file_output == NULL) {
+                  leak_reporter(i + 1, j + 1, WEST, file_output, ob);
+                  found = true;
+                  leak = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (dead_end && !found) {
+            // Verifica si conecta con un drenaje.
+            for (uint32_t k = 0; k < level->drains_amount; ++k) {
+              if (i == level->drains[k].row_position - 1
+                && j == level->drains[k].col_position - 1) {
+                if (level->drains[k].facing == WEST) {
                   dead_end = false;
                   break;
-              } else {
+                } else {
                   if (file_output == NULL) {
                     leak_reporter(i + 1, j + 1, WEST, file_output, ob);
                     found = true;
                     leak = true;
                     break;
                   }
-              }
-            }
-          }
-          if (dead_end && !found) {
-            // Verifica si conecta con un drain.
-            for (uint32_t k = 0; k < level->drains_amount; ++k) {
-              if (i == level->drains[k].row_position - 1
-                && j == level->drains[k].col_position - 1) {
-                if (level->drains[k].facing == WEST) {
-                    dead_end = false;
-                    break;
-                } else {
-                    if (file_output == NULL) {
-                      leak_reporter(i + 1, j + 1, WEST, file_output, ob);
-                      found = true;
-                      leak = true;
-                      break;
-                    }
                 }
               }
             }
@@ -302,14 +301,14 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-          // Verifica si el hydrant o drain tienen leaks.
-          hydrant_leak_check(level, i, j, &leak, WEST, ob, file_output);
-          drain_leak_check(level, i, j, &leak, WEST, ob, file_output);
+        // Verifica si el hidrante o el drenaje tiene leaks.
+        hydrant_leak_check(level, i, j, &leak, WEST, ob, file_output);
+        drain_leak_check(level, i, j, &leak, WEST, ob, file_output);
       }
     }
   }
 
-  // Reporte de solved.
+  // Reporte en caso de solución
   if (!leak) {
     if (!ob) {
       if (file_output == NULL) {
@@ -326,15 +325,15 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
 // Función para verificar leaks en hidrantes.
 void hydrant_leak_check(level_t* level, uint32_t row, uint32_t col,
   bool* leak_ptr, char direction, bool ob, char* file_output) {
-  // Verifica si el hydrant tiene leak.
+  // Verifica si existe algún leak
   for (uint32_t s = 0; s < level->hydrants_amount; ++s) {
     if (level->hydrants[s].row_position - 1 == row
       && level->hydrants[s].col_position -1 == col) {
-        if (level->hydrants[s].facing == direction) {
-          leak_reporter(row + 1, col + 1, direction, file_output, ob);
-          *leak_ptr = true;
-          break;
-        }
+      if (level->hydrants[s].facing == direction) {
+        leak_reporter(row + 1, col + 1, direction, file_output, ob);
+        *leak_ptr = true;
+        break;
+      }
     }
   }
 }
@@ -342,15 +341,15 @@ void hydrant_leak_check(level_t* level, uint32_t row, uint32_t col,
 // Función para verificar leaks en drenajes.
 void drain_leak_check(level_t* level, uint32_t row, uint32_t col,
   bool* leak_ptr, char direction, bool ob, char* file_output) {
-  // Verifica si el drain tiene leak.
+  // Verifica si existe algún leak.
   for (uint32_t d = 0; d < level->drains_amount; ++d) {
     if (level->drains[d].row_position - 1 == row
       && level->drains[d].col_position -1 == col) {
-        if (level->drains[d].facing == direction) {
-          leak_reporter(row + 1, col + 1, direction, file_output, ob);
-          *leak_ptr = true;
-          break;
-        }
+      if (level->drains[d].facing == direction) {
+        leak_reporter(row + 1, col + 1, direction, file_output, ob);
+        *leak_ptr = true;
+        break;
+      }
     }
   }
 }
@@ -358,24 +357,27 @@ void drain_leak_check(level_t* level, uint32_t row, uint32_t col,
 // Función para reportar leaks dependiendo de la salida.
 void leak_reporter(uint32_t row, uint32_t col, char direction,
   char* file_output, bool ob) {
-  if (file_output == NULL && ob == false) {
-    fprintf(stdout, "leak %u %u %c\n", row, col, direction);  // Estandar
-  } else if (file_output != NULL && ob == false) {
+  if (file_output == NULL && ob == false) {  // Salida estándar textual.
+    fprintf(stdout, "leak %u %u %c\n", row, col, direction);
+
+  } else if (file_output != NULL && ob == false) {  // Salida en archivo txt.
     FILE* output = fopen(file_output, "a");
-    fprintf(output, "leak %u %u %c\n", row, col, direction);  // Text
+    fprintf(output, "leak %u %u %c\n", row, col, direction);
     fclose(output);
-  } else if (file_output != NULL && ob == true) {
+
+  } else if (file_output != NULL && ob == true) {  // Salida en archivo binario.
     uint32_t row_out = row;
     uint32_t col_out = col;
     char dir_out = direction;
 
     FILE* output = fopen(file_output, "ab");
-    fwrite(&row_out, sizeof(uint32_t), 1, output);  // Archivo binario.
+    fwrite(&row_out, sizeof(uint32_t), 1, output);
     fwrite(&col_out, sizeof(uint32_t), 1, output);
     fwrite(&dir_out, sizeof(char), 1, output);
-  } else if (file_output == NULL && ob == true) {
-    print_hex_le(row);
-    print_hex_le(col);
-    fprintf(stdout, "%02X\n", (unsigned char)direction);  // Estandar binario.
+
+  } else if (file_output == NULL && ob == true) {  // Salida estándar binaria.
+    print_hex_le(row, NULL);
+    print_hex_le(col, NULL);
+    fprintf(stdout, "%02X\n", (unsigned char)direction);
   }
 }

@@ -46,14 +46,14 @@ struct level {
 typedef struct level level_t;
 
 int create_level_txt(char* file_name, level_t* level);
-int create_level_bin_file(char* sfile_name, level_t* level);
+int create_level_bin_file(char* file_name, level_t* level);
 int create_level_bin_standard(level_t* level);
 
 pipe_t** create_pipe_matrix(const uint32_t rows, const uint32_t cols);
 void destroy_pipe_matrix(pipe_t** matrix, const uint32_t rows);
 
 pipe_t id_to_pipe(uint32_t pipe_id);
-void print_hex_le(uint32_t number);
+void print_hex_le(uint32_t number, int* counter);
 uint32_t read_hex_unsigned_int();
 
 #endif

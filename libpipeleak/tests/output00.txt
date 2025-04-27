@@ -1,4 +1,6 @@
-leak 1 1 N
-leak 1 1 E
-leak 1 1 S
-leak 1 1 W
+1 1 1 1
+
+1 1 W
+1 1 E
+
+A
