@@ -28,7 +28,9 @@ struct arguments {
 typedef struct arguments arg_data_t;
 
 // Funcion para analizar argumentos.
-int analyze_arguments(int argc, char* argv[]);
+int analyze_arguments(int argc, char* argv[], arg_data_t* args);
+
+int validate_file(char* filename, char* expected_extension);
 
 // Funcion para imprimir ayuda en salida estandar.
 void print_help(void);

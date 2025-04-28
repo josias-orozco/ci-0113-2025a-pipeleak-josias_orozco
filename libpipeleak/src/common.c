@@ -127,7 +127,7 @@ int create_level_txt(char* file_name, level_t* level) {
   for (uint32_t i = 0; i < level->rows; ++i) {
     for (uint32_t j = 0; j < level->cols; ++j) {
       uint32_t id_aux;
-      if (fscanf(file, "%x", &id_aux) != 1) {
+      if (fscanf(file, "%x", &id_aux) != 1 || id_aux > 15) {
         fprintf(stderr, "error: invalid matrix format.\n");
         if (file_name != NULL) fclose(file);
         return EXIT_FAILURE;

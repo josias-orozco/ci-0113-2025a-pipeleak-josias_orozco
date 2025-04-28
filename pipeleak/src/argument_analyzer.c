@@ -3,18 +3,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "argument_analizer.h"
+#include "argument_analyzer.h"
 
+// Función para analizar los argumentos.
 int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
   int error = EXIT_SUCCESS;
 
   // Análisis de la acción a realizar.
   if (argc < 2) {
-    error = EXIT_FAILURE;
     fprintf(stderr,
       "error: no action specified. provide an action or use the command"
-      "--help for usage instructions.\n");
-    return error;
+      " --help for usage instructions.\n");
+    return EXIT_FAILURE;
   } else {
     if (strcmp(argv[1], "validate") == 0) {
       args->action = action_validate;
@@ -22,35 +22,21 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
       args->action = action_convert;
     } else if (strcmp(argv[1], "--help") == 0) {
       args->action = action_help;
-      print_help();
-      error = EXIT_FAILURE;
-      return error;
+      return EXIT_SUCCESS;
     } else {
       args->action = action_invalid;
-      error = EXIT_FAILURE;
       fprintf(stderr,
         "error: action '%s' is unknown. use --help for usage"
         " instructions.\n",
       argv[1]);
-      error = EXIT_FAILURE;
-      return error;
-    }
-
-    // Intercambio de comandos en diferente orden.
-    for (int i = 2; i < argc - 1; i++) {
-      if (argv[i + 1] &&  argv[i][0] != '-' && argv[i + 1][0] == '-') {
-        char* arg_aux = argv[i];
-        argv[i] = argv[i + 1];
-        argv[i + 1] = arg_aux;
-        i = i + 2;
-      }
+      return EXIT_FAILURE;
     }
 
     // Verificar si algun argumento pide ayuda.
     for (int i = 2; i < argc; ++i) {
       if (strcmp(argv[i], "--help") == 0) {
-        print_help();
-        return error;
+        args->action = action_help;
+        return EXIT_SUCCESS;
       }
     }
 
@@ -69,8 +55,8 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
               if (strcmp(extension, ".txt") != 0) {
                 fprintf(stderr, "error: file extension does not match"
                   " specified input [%s]\n", argv[i]);
+                return EXIT_FAILURE;
               }
-              return EXIT_FAILURE;
             } else {
               fprintf(stderr, "error: file [%s] has no extension.\n",
                 argv[i + 1]);
@@ -78,13 +64,8 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
             }
 
             // Verificar que el archivo exista.
-            FILE* file = fopen(argv[i + 1], "r");
-            if (file == NULL) {
-              fprintf(stderr, "error: failed to load file [%s]\n",
-                argv[i + 1]);
-              fclose(file);
-              return EXIT_FAILURE;
-            }
+            error = validate_file(argv[i + 1], ".txt");
+            if (error = EXIT_FAILURE) return EXIT_FAILURE;
 
             // Si no hay errores, guarda el archivo.
             args->file_input = argv[i + 1];
@@ -114,12 +95,9 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
             }
 
             // Verificar que el archivo exista.
-            FILE* file = fopen(argv[i + 1], "rb");
-            if (file == NULL) {
-              fprintf(stderr, "error: failed to load file [%s]\n",
-                argv[i + 1]);
-              return EXIT_FAILURE;
-            }
+            error = validate_file(argv[i + 1], ".bin");
+            if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
 
             // Si no hay errores, guarda el archivo.
             args->file_input = argv[i + 1];
@@ -137,20 +115,14 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
             if (extension != NULL && strcmp(extension, ".bin") == 0) {
               args->is_input_binary = true;
               // Verificar que el archivo exista.
-              FILE* file = fopen(argv[i + 1], "rb");
-              if (file == NULL) {
-                fprintf(stderr, "error: failed to load file [%s]\n",
-                  argv[i + 1]);
-                return EXIT_FAILURE;
-              }
+              error = validate_file(argv[i + 1], ".bin");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
             } else if (extension != NULL && strcmp(extension, ".txt") == 0) {
               // Verificar que el archivo exista.
-              FILE* file = fopen(argv[i + 1], "r");
-              if (file == NULL) {
-                fprintf(stderr, "error: failed to load file [%s]\n",
-                  argv[i + 1]);
-                return EXIT_FAILURE;
-              }
+              error = validate_file(argv[i + 1], ".txt");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
             } else {
               fprintf(stderr, "error: file [%s] has no extension.\n",
                 argv[i + 1]);
@@ -176,8 +148,8 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
               if (strcmp(extension, ".bin") != 0) {
                 fprintf(stderr, "error: file extension does not match"
                   " specified input [%s]\n", argv[i]);
+                return EXIT_FAILURE;
               }
-              return EXIT_FAILURE;
             } else {
               fprintf(stderr, "error: file [%s] has no extension.\n",
                 argv[i + 1]);
@@ -185,12 +157,8 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
             }
 
             // Verificar que el archivo exista.
-            FILE* file = fopen(argv[i + 1], "rb");
-            if (file == NULL) {
-              fprintf(stderr, "error: failed to load file [%s]\n",
-                argv[i + 1]);
-              return EXIT_FAILURE;
-            }
+            error = validate_file(argv[i + 1], ".bin");
+            if (error == EXIT_FAILURE) return EXIT_FAILURE;
 
             // Si no hay errores, guarda el archivo.
             args->file_output = argv[i + 1];
@@ -209,8 +177,8 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
               if (strcmp(extension, ".txt") != 0) {
                 fprintf(stderr, "error: file extension does not match"
                   " specified input [%s]\n", argv[i]);
+                return EXIT_FAILURE;
               }
-              return EXIT_FAILURE;
             } else {
               fprintf(stderr, "error: file [%s] has no extension.\n",
                 argv[i + 1]);
@@ -218,12 +186,9 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
             }
 
             // Verificar que el archivo exista.
-            FILE* file = fopen(argv[i + 1], "r");
-            if (file == NULL) {
-              fprintf(stderr, "error: failed to load file [%s]\n",
-                argv[i + 1]);
-              return EXIT_FAILURE;
-            }
+            error = validate_file(argv[i + 1], ".txt");
+            if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
 
             // Si no hay errores, guarda el archivo.
             args->file_output = argv[i + 1];
@@ -242,21 +207,15 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
               args->is_output_binary = true;
 
               // Verificar que el archivo exista.
-              FILE* file = fopen(argv[i + 1], "rb");
-              if (file == NULL) {
-                fprintf(stderr, "error: failed to load file [%s]\n",
-                  argv[i + 1]);
-                return EXIT_FAILURE;
-              }
+              error = validate_file(argv[i + 1], ".bin");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
 
-            } else if (extension != NULL & strcomp(extension, ".txt") == 0) {
+
+            } else if (extension != NULL && strcmp(extension, ".txt") == 0) {
               // Verificar que el archivo exista.
-              FILE* file = fopen(argv[i + 1], "r");
-              if (file == NULL) {
-                fprintf(stderr, "error: failed to load file [%s]\n",
-                  argv[i + 1]);
-                return EXIT_FAILURE;
-              }
+              error = validate_file(argv[i + 1], ".txt");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
             } else {
               fprintf(stderr, "error: file [%s] has no extension.\n",
                 argv[i + 1]);
@@ -274,11 +233,91 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
       }
     }
 
-    // todo verificar casos especificos.
+    // Casos específicos
+    // TODO(ME): Arreglar una vez aclarado por el profesor.
     if (!args->input_checked) {
-      args->is_input_binary = false;
-      args->file_input = NULL;
+      if (argc <= 5) {
+        if (argc == 3) {
+          char* file = argv[2];
+          char* extension = strrchr(file, '.');
+
+          // Verificar la extensión del archivo.
+          if (extension != NULL && strcmp(extension, ".bin") == 0) {
+            args->is_input_binary = true;
+            // Verificar que el archivo exista.
+            error = validate_file(argv[2], ".bin");
+            if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
+          } else if (extension != NULL && strcmp(extension, ".txt") == 0) {
+            // Verificar que el archivo exista.
+            error = validate_file(argv[2], ".txt");
+            if (error == EXIT_FAILURE) return EXIT_FAILURE;
+          } else {
+            fprintf(stderr, "error: file [%s] has no extension.\n",
+              argv[2]);
+            return EXIT_FAILURE;
+          }
+
+          // Si no hay errores, guarda el archivo.
+          args->file_input = argv[2];
+        } else if (argc == 5) {
+          if (argv[2][0] == '-') {
+            char* file = argv[4];
+            char* extension = strrchr(file, '.');
+
+            // Verificar la extensión del archivo.
+            if (extension != NULL && strcmp(extension, ".bin") == 0) {
+              args->is_input_binary = true;
+              // Verificar que el archivo exista.
+              error = validate_file(argv[4], ".bin");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
+            } else if (extension != NULL && strcmp(extension, ".txt") == 0) {
+              // Verificar que el archivo exista.
+              error = validate_file(argv[4], ".txt");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
+            } else {
+              fprintf(stderr, "error: file [%s] has no extension.\n",
+                argv[4]);
+              return EXIT_FAILURE;
+            }
+
+            // Si no hay errores, guarda el archivo.
+            args->file_input = argv[4];
+          } else if (argv[2][0] != '-' && argv[3][0] == '-') {
+            char* file = argv[2];
+            char* extension = strrchr(file, '.');
+            // Verificar la extensión del archivo.
+            if (extension != NULL && strcmp(extension, ".bin") == 0) {
+              args->is_input_binary = true;
+              // Verificar que el archivo exista.
+              error = validate_file(argv[2], ".bin");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
+            } else if (extension != NULL && strcmp(extension, ".txt") == 0) {
+              // Verificar que el archivo exista.
+              error = validate_file(argv[2], ".txt");
+              if (error == EXIT_FAILURE) return EXIT_FAILURE;
+
+            } else {
+              fprintf(stderr, "error: file [%s] has no extension.\n",
+                argv[2]);
+              return EXIT_FAILURE;
+            }
+            // Si no hay errores, guarda el archivo.
+            args->file_input = argv[2];
+          }
+        } else {
+          fprintf(stderr, "error: invalid input format.\n");
+          return EXIT_FAILURE;
+        }
+      } else {
+        fprintf(stderr, "error: invalid input format.\n");
+        return EXIT_FAILURE;
+      }
     }
+
     if (!args->output_checked) {
         args->is_output_binary = false;
         args->file_output = NULL;
@@ -287,7 +326,7 @@ int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
   return error;
 }
 
-// Funcion para imprimir
+// Función para imprimir ayuda.
 void print_help() {
   printf("Uso: pipeleak <accion> [argumentos]\n");
   printf("Acciones:\n");
@@ -298,13 +337,42 @@ void print_help() {
   printf("  -ib <archivo>   Entrada en formato binario.\n");
   printf("  -ot <archivo>   Salida en formato texto.\n");
   printf("  -ob <archivo>   Salida en formato binario.\n");
+  printf("  -i  <archivo>   Entrada determinada por la extensión.\n");
+  printf("  -o  <archivo>   Salida determinada por la extensión.\n");
   printf("  --help          Muestra el modo de uso.\n");
+  printf("En caso de omitir un archivo, este se asumirá como entrada/salida"
+    " estándar.");
 }
 
-// Funcion para obtener la accion a realizar.
+// Función para obtener la acción a realizar.
 action_type get_action(char* action) {
   if (strcmp(action, "validate") == 0) return action_validate;
   if (strcmp(action, "convert") == 0) return action_convert;
   if (strcmp(action, "--help") == 0) return action_help;
   return action_invalid;
+}
+
+// Función para validar si un archivo existe.
+int validate_file(char* filename, char* expected_extension) {
+  int error = EXIT_SUCCESS;
+  if (strcmp(expected_extension, ".txt") == 0) {
+    // Verificar que el archivo exista.
+    FILE* file = fopen(filename, "r");
+    if (file == NULL) {
+      fprintf(stderr, "error: failed to load file [%s]\n", filename);
+      return EXIT_FAILURE;
+    } else {
+      fclose(file);
+    }
+  } else if (strcmp(expected_extension, ".bin") == 0) {
+    // Verificar que el archivo exista.
+    FILE* file = fopen(filename, "rb");
+    if (file == NULL) {
+      fprintf(stderr, "error: failed to load file [%s]\n", filename);
+      return EXIT_FAILURE;
+    } else {
+      fclose(file);
+    }
+  }
+  return error;
 }
