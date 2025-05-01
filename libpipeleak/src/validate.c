@@ -143,7 +143,6 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
               && j == level->hydrants[k].col_position - 1) {
               if (level->hydrants[k].facing == EAST) {
                 dead_end = false;
-                leak = true;
                 break;
               } else {
                 if (file_output == NULL) {
@@ -183,12 +182,6 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-        if (j + 1 < level->cols) {
-          if (level->map[i][j + 1].openings[3]) {
-            leak_reporter(i + 1, j + 1, EAST, file_output, ob);
-            level->map[i][j + 1].openings[3] = false;
-          }
-        }
         // Verifica si el hidrante o el drain tiene leaks.
         hydrant_leak_check(level, i, j, &leak, EAST, ob, file_output);
         drain_leak_check(level, i, j, &leak, EAST, ob, file_output);
@@ -242,12 +235,6 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
           leak = true;
         }
       } else {
-        if (i + 1 < level->rows) {
-          if (level->map[i + 1][j].openings[0]) {
-            leak_reporter(i + 1, j + 1, SOUTH, file_output, ob);
-            level->map[i + 1][j].openings[0] = false;
-          }
-        }
         // Verifica si el hidrante o el drain tiene leaks.
         hydrant_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
         drain_leak_check(level, i, j, &leak, SOUTH, ob, file_output);
@@ -308,8 +295,9 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
     }
   }
 
+
   // Reporte en caso de solución
-  if (!leak) {
+  if (leak == false) {
     if (!ob) {
       if (file_output == NULL) {
         fprintf(stdout, "solved\n");

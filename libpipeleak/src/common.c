@@ -20,8 +20,8 @@ int create_level_txt(char* file_name, level_t* level) {
     printf("[Initial data]: rows columns hydrants_amount drains_amount\n");
     printf("(empty line)\n");
     printf("[Hydrant (one per line)]: row column facing\n");
-    printf("[drain (one per line)]: row column facing\n");
-    printf("(empty line)\n");
+    printf("[Drain (one per line)]: row column facing\n");
+    printf("(Empty line)\n");
     printf("[Pipe matrix]:\n");
     printf("[Each cell represented by one hex character (0-F)]\n");
     printf("[Follow the structure: rows x cols]\n\n");
@@ -313,10 +313,15 @@ int create_level_bin_standard(level_t* level) {
   printf("High nibble: first cell; Low nibble: second cell.\n\n");
 
   // Lectura de valores iniciales.
-  level->rows = read_hex_unsigned_int();
-  level->cols = read_hex_unsigned_int();
-  level->hydrants_amount = read_hex_unsigned_int();
-  level->drains_amount = read_hex_unsigned_int();
+  level->rows = read_hex_unsigned_int32(&error);
+  level->cols = read_hex_unsigned_int32(&error);
+  level->hydrants_amount = read_hex_unsigned_int32(&error);
+  level->drains_amount = read_hex_unsigned_int32(&error);
+
+  if (error == EXIT_FAILURE) {
+    fprintf(stderr, "error: invalid data.\n");
+    return EXIT_FAILURE;
+  }
 
   // Designación de memoria para las estructuras de datos.
   level->map = create_pipe_matrix(level->rows, level->cols);
@@ -336,9 +341,10 @@ int create_level_bin_standard(level_t* level) {
     char direction;
 
     // Lectura de cada hidrante.
-    hydrant_aux.row_position = read_hex_unsigned_int();
-    hydrant_aux.col_position = read_hex_unsigned_int();
-    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1) {
+    hydrant_aux.row_position = read_hex_unsigned_int32(&error);
+    hydrant_aux.col_position = read_hex_unsigned_int32(&error);
+    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1
+      || error == EXIT_FAILURE) {
       fprintf(stderr, "error: failed to read hydrant [%u] data.\n", i + 1);
       return EXIT_FAILURE;
     }
@@ -375,9 +381,10 @@ int create_level_bin_standard(level_t* level) {
     char direction;
 
     // Lectura de cada drenaje.
-    drain_aux.row_position = read_hex_unsigned_int();
-    drain_aux.col_position = read_hex_unsigned_int();
-    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1) {
+    drain_aux.row_position = read_hex_unsigned_int32(&error);
+    drain_aux.col_position = read_hex_unsigned_int32(&error);
+    if (fscanf(stdin, "%2hhx", (unsigned char*)&direction) != 1
+      || error == EXIT_FAILURE) {
       fprintf(stderr, "error: failed to read drain [%u] data.\n", i + 1);
       return EXIT_FAILURE;
     }
@@ -502,20 +509,22 @@ void print_hex_le(uint32_t number, int* counter) {
 }
 
 // Función para leer números de 4 bytes en hex little endian.
-uint32_t read_hex_unsigned_int() {
+uint32_t read_hex_unsigned_int32(int* error) {
   uint8_t buffer[4];
   uint32_t value = 0;
 
   // Lectura del número byte por byte.
   int counter = 0;
-  while (fscanf(stdin, "%2hhx", &buffer[counter]) == 1) {
-    counter++;
-    if (counter == 4) {
-      value = (uint32_t)buffer[0] | ((uint32_t)buffer[1] << 8)
-        | ((uint32_t)buffer[2] << 16) | ((uint32_t)buffer[3] << 24);
-      break;
+  while (counter < 4) {
+    if (fscanf(stdin, "%2hhx", &buffer[counter]) != 1) {
+      *error = EXIT_FAILURE;
+      return value;
     }
+    counter++;
   }
+
+  value = (uint32_t)buffer[0] | ((uint32_t)buffer[1] << 8)
+  | ((uint32_t)buffer[2] << 16) | ((uint32_t)buffer[3] << 24);
 
   return value;
 }
