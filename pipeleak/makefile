@@ -14,4 +14,8 @@ build/program_runner.o: include/program_runner.h src/program_runner.c | build
 build/argument_analyzer.o: include/argument_analyzer.h src/argument_analyzer.c | build
 	gcc -std=c17 -Wall -Wextra -g -c -Iinclude -I../libpipeleak/include src/argument_analyzer.c -o build/argument_analyzer.o
 
+lint:
+	cpplint --filter=-build/include_subdir,-readability/casting,-build/header_guard \
+		src/argument_analyzer.c src/main.c src/program_runner.c include/argument_analyzer.h include/program_runner.h
+
 include ../common/makefile
