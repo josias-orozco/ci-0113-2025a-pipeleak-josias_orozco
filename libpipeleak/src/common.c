@@ -46,9 +46,9 @@ int create_level_txt(char* file_name, level_t* level) {
     sizeof(hydrant_t));
   level->drains = (drain_t*)calloc(level->drains_amount, sizeof(drain_t));
 
-  // Almacena la informacion de las fuentes.
+  // Almacena la informacion de los hidrantes.
   for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
-    // Auxiliar para almacenar las fuentes.
+    // Auxiliar para almacenar los hidrantes.
     hydrant_t hydrant_aux = {
       .row_position = 0,
       .col_position = 0,
@@ -85,9 +85,20 @@ int create_level_txt(char* file_name, level_t* level) {
     }
   }
 
-  // Almacena la informacion de los drenajes..
+  // Verifica que no falten hidrantes por asignar.
+  for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
+    if (level->hydrants[i].row_position == 0
+      && level->hydrants[i].col_position == 0
+      && level->hydrants[i].facing == '\0') {
+      fprintf(stderr, "error: not enough hydrant data.\n");
+      if (file_name != NULL) fclose(file);
+      return EXIT_FAILURE;
+    }
+  }
+
+  // Almacena la informacion de los drenajes.
   for (uint32_t i = 0; i < level->drains_amount; ++i) {
-    // Auxiliar para almacenar los drenajes..
+    // Auxiliar para almacenar los drenajes.
     drain_t drain_aux = {
       .row_position = 0,
       .col_position = 0,
@@ -118,6 +129,17 @@ int create_level_txt(char* file_name, level_t* level) {
     } else {
       fprintf(stderr, "error: invalid drain (%u, %u)\n",
         drain_aux.row_position, drain_aux.col_position);
+      if (file_name != NULL) fclose(file);
+      return EXIT_FAILURE;
+    }
+  }
+
+  // Verifica que no falten drenajes por asignar.
+  for (uint32_t i = 0; i < level->drains_amount; ++i) {
+    if (level->drains[i].row_position == 0
+      && level->drains[i].col_position == 0
+      && level->drains[i].facing == '\0') {
+      fprintf(stderr, "error: not enough drain data.\n");
       if (file_name != NULL) fclose(file);
       return EXIT_FAILURE;
     }
@@ -203,6 +225,17 @@ int create_level_bin_file(char* file_name, level_t* level) {
     }
   }
 
+  // Verifica que no falten hidrantes por asignar.
+  for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
+    if (level->hydrants[i].row_position == 0
+      && level->hydrants[i].col_position == 0
+      && level->hydrants[i].facing == '\0') {
+      fprintf(stderr, "error: not enough hydrant data.\n");
+      fclose(file);
+      return EXIT_FAILURE;
+    }
+  }
+
   // Almacena la información de los drenajes.
   for (uint32_t i = 0; i < level->drains_amount; ++i) {
     // Auxiliar para almacenar los drenajes.
@@ -244,6 +277,17 @@ int create_level_bin_file(char* file_name, level_t* level) {
     }
   }
 
+  // Verifica que no falten drenajes por asignar.
+  for (uint32_t i = 0; i < level->drains_amount; ++i) {
+    if (level->drains[i].row_position == 0
+      && level->drains[i].col_position == 0
+      && level->drains[i].facing == '\0') {
+      fprintf(stderr, "error: not enough drain data.\n");
+      fclose(file);
+      return EXIT_FAILURE;
+    }
+  }
+
   // Lectura de la matriz.
   uint32_t cell_amount = level->rows * level->cols;
   uint32_t bytes_needed = (cell_amount + 1) / 2;
@@ -264,6 +308,7 @@ int create_level_bin_file(char* file_name, level_t* level) {
     fclose(file);
     return EXIT_FAILURE;
   }
+
   // Recorre cada byte del array.
   uint32_t buffer_index = 0;
   for (uint32_t i = 0; i < level->rows; ++i) {
@@ -370,6 +415,16 @@ int create_level_bin_standard(level_t* level) {
     }
   }
 
+  // Verifica que no falten hidrantes por asignar.
+  for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
+    if (level->hydrants[i].row_position == 0
+      && level->hydrants[i].col_position == 0
+      && level->hydrants[i].facing == '\0') {
+      fprintf(stderr, "error: not enough hydrant data.\n");
+      return EXIT_FAILURE;
+    }
+  }
+
   // Almacena la información de los drenajes.
   for (uint32_t i = 0; i < level->drains_amount; ++i) {
     // Auxiliar para almacenar los drenajes.
@@ -410,6 +465,16 @@ int create_level_bin_standard(level_t* level) {
     }
   }
 
+  // Verifica que no falten drenajes por asignar.
+  for (uint32_t i = 0; i < level->drains_amount; ++i) {
+    if (level->drains[i].row_position == 0
+      && level->drains[i].col_position == 0
+      && level->drains[i].facing == '\0') {
+      fprintf(stderr, "error: not enough drain data.\n");
+      return EXIT_FAILURE;
+    }
+  }
+
   // Lectura de la matriz.
 
   // Array para almacenar los datos de la matriz.
@@ -424,7 +489,8 @@ int create_level_bin_standard(level_t* level) {
   // Lee cada dato de la matriz (xx) y lo guarda como un byte.
   for (uint32_t i = 0; i < bytes_needed; ++i) {
     if (fscanf(stdin, "%2hhx", &buffer[i]) != 1) {
-      fprintf(stderr, "error: failed to read hex input.\n");
+      fprintf(stderr, "error: invalid matrix format.\n");
+      free(buffer);
       return EXIT_FAILURE;
     }
   }

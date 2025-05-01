@@ -1,6 +1,6 @@
-.PHONY: all clean
+.PHONY: all clean doc
 
-all: lib/libpipeleak.a
+all: lib/libpipeleak.a doc
 
 build/validate.o: include/validate.h src/validate.c | build
 	gcc -std=c17 -Wall -Wextra -g -c -Iinclude src/validate.c -o build/validate.o
@@ -13,5 +13,13 @@ build/common.o: include/common.h src/common.c | build
 
 lib/libpipeleak.a: build/validate.o build/convert.o build/common.o | bin
 	ar rcs lib/libpipeleak.a build/validate.o build/convert.o build/common.o
+
+lint:
+	cpplint --filter=-build/include_subdir,-readability/casting,-build/header_guard \
+		src/common.c src/convert.c src/validate.c include/common.h include/validate.h \
+		include/convert.h
+
+doc:
+	doxygen doxyfile
 
 include ../common/makefile

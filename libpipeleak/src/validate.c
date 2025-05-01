@@ -8,6 +8,51 @@
 #include "validate.h"
 #include "common.h"
 
+/**
+ * @brief Verifica el estado de un nivel de PipeLeak y determina si está resuelto o presenta fugas.
+ * @param level Referencia al struct de un nivel de pipeleak.
+ * @param file_output Dirección al archivo de salida.
+ * @param ob Booleano que indica si la salida es binaria o no.
+ */
+void flow_analyzer(level_t* level, char* file_output, bool ob);
+
+/**
+ * @brief Auxiliar para verificar fugas en los hidrantes del nivel.
+ * @param level Referencia al struct de un nivel de pipeleak.
+ * @param row Fila a verificar.
+ * @param col Columna a verificar.
+ * @param leak Referencia a una variable que determina si hubo fuga.
+ * @param direction Apertura a verificar.
+ * @param ob Booleano que indica si la salida es binaria o no.
+ * @param file_output Dirección al archivo de salida.
+ */
+void hydrant_leak_check(level_t* level, uint32_t row, uint32_t col,
+  bool* leak, char direction, bool ob, char* file_output);
+
+/**
+ * @brief Auxiliar para verificar fugas en los drenajes del nivel.
+ * @param level Referencia al struct de un nivel de pipeleak.
+ * @param row Fila a verificar.
+ * @param col Columna a verificar.
+ * @param leak Referencia a una variable que determina si hubo fuga.
+ * @param direction Apertura a verificar.
+ * @param ob Booleano que indica si la salida es binaria o no.
+ * @param file_output Dirección al archivo de salida.
+ */
+void drain_leak_check(level_t* level, uint32_t row, uint32_t col,
+  bool* leak, char direction, bool ob, char* file_output);
+
+/**
+ * @brief Subrutina que reporta una fugar en la salida indicada.
+ * @param row Fila de la fuga.
+ * @param col Columna de la fuga.
+ * @param direction Dirección de la fuga.
+ * @param file_output Dirección al archivo de salida.
+ * @param ob Booleano que indica si la salida es binaria o no.
+ */
+void leak_reporter(uint32_t row, uint32_t col, char direction,
+  char* file_output, bool ob);
+
 // Función para validar un nivel con entrada textual.
 int validate_level_text(char* file_name, char* file_output, bool ob,
   level_t* level) {
@@ -312,14 +357,14 @@ void flow_analyzer(level_t* level, char* file_output, bool ob) {
 
 // Función para verificar leaks en hidrantes.
 void hydrant_leak_check(level_t* level, uint32_t row, uint32_t col,
-  bool* leak_ptr, char direction, bool ob, char* file_output) {
+  bool* leak, char direction, bool ob, char* file_output) {
   // Verifica si existe algún leak
   for (uint32_t s = 0; s < level->hydrants_amount; ++s) {
     if (level->hydrants[s].row_position - 1 == row
-      && level->hydrants[s].col_position -1 == col) {
+      && level->hydrants[s].col_position - 1 == col) {
       if (level->hydrants[s].facing == direction) {
         leak_reporter(row + 1, col + 1, direction, file_output, ob);
-        *leak_ptr = true;
+        *leak = true;
         break;
       }
     }
@@ -328,14 +373,14 @@ void hydrant_leak_check(level_t* level, uint32_t row, uint32_t col,
 
 // Función para verificar leaks en drenajes.
 void drain_leak_check(level_t* level, uint32_t row, uint32_t col,
-  bool* leak_ptr, char direction, bool ob, char* file_output) {
+  bool* leak, char direction, bool ob, char* file_output) {
   // Verifica si existe algún leak.
   for (uint32_t d = 0; d < level->drains_amount; ++d) {
     if (level->drains[d].row_position - 1 == row
-      && level->drains[d].col_position -1 == col) {
+      && level->drains[d].col_position - 1 == col) {
       if (level->drains[d].facing == direction) {
         leak_reporter(row + 1, col + 1, direction, file_output, ob);
-        *leak_ptr = true;
+        *leak = true;
         break;
       }
     }
