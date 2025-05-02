@@ -22,4 +22,12 @@ lint:
 doc:
 	doxygen doxyfile
 
-include ../common/makefile
+build:
+	mkdir -p build
+
+bin:
+	mkdir -p bin
+
+clean:
+	rm -rf build bin doc
+

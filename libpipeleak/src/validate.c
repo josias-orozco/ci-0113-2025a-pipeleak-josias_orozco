@@ -1,4 +1,12 @@
 // Copyright 2025 Josías Orozco <josias.orozco@ucr.ac.cr> CC-BY-4.0
+
+/**
+ * @file validate.c
+ * @brief Módulo con funciones para validar un nivel de pipeleak.
+ * @author Josías Orozco
+ * @version 1.0
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
