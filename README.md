@@ -337,4 +337,4 @@ Para la matriz, cualquier entrada que no corresponda a un valor hexadecimal (0-F
 - **Nombre:** Josías Orozco Rivera
 - **Carnet:** C4I127
 - **Contacto:** [josias.orozco at ucr.ac.cr](josias.orozco@ucr.ac.cr)
-- II-2024
+- I-2025
