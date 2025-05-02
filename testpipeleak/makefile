@@ -11,4 +11,7 @@ build/testpipeleak.o: src/testpipeleak.c | build
 test: bin/testpipeleak
 	./bin/testpipeleak
 
+lint:
+	cpplint --filter=-build/include_subdir,-readability/casting,-build/header_guard src/testpipeleak.c
+
 include ../common/makefile
