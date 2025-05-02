@@ -28,6 +28,9 @@ build:
 bin:
 	mkdir -p bin
 
+lib:
+	mkdir -p lib
+
 clean:
 	rm -rf build bin doc
 
