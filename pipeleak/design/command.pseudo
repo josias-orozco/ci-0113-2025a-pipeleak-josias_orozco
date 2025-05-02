@@ -1,0 +1,195 @@
+function analyze_arguments(argc, argv, args) do
+  set error = EXIT_SUCCESS
+
+  if argc < 2 then
+    print "error: no action specified. provide an action or use the command --help for usage instructions." to stderr
+    return EXIT_FAILURE
+  else
+    if argv[1] == "validate" then
+      set args.action = action_validate
+    else if argv[1] == "convert" then
+      set args.action = action_convert
+    else if argv[1] == "--help" then
+      set args.action = action_help
+      return EXIT_SUCCESS
+    else
+      set args.action = action_invalid
+      print "error: action '${argv[1]}' is unknown. use --help for usage instructions." to stderr
+      return EXIT_FAILURE
+    end
+
+    for i = 2; i < argc; i++ do
+      if argv[i] == "--help" then
+        set args.action = action_help
+        return EXIT_SUCCESS
+      end
+    end
+
+    for i = 2; i < argc; i++ do
+      if argv[i][0] == '-' then
+        if argv[i] == "-it" and !args.input_checked then
+          set args.input_checked = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file_name = argv[i + 1]
+            set extension = strrchr(file_name, '.')
+
+            if extension != null then
+              if extension != ".txt" then
+                print "error: file extension does not match specified input [${argv[i]}]" to stderr
+                return EXIT_FAILURE
+              end
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set error = validate_file(argv[i + 1], ".txt")
+            if error == EXIT_FAILURE then return EXIT_FAILURE
+
+            set args.file_input = argv[i + 1]
+            set i = i + 1
+          else
+            set args.file_input = null
+          end
+
+        else if argv[i] == "-ib" and !args.input_checked then
+          set args.input_checked = true
+          set args.is_input_binary = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file_name = argv[i + 1]
+            set extension = strrchr(file_name, '.')
+
+            if extension != null then
+              if extension != ".bin" then
+                print "error: file extension does not match specified input [${argv[i]}]" to stderr
+                return EXIT_FAILURE
+              end
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set error = validate_file(argv[i + 1], ".bin")
+            if error == EXIT_FAILURE then return EXIT_FAILURE
+
+            set args.file_input = argv[i + 1]
+            set i = i + 1
+          else
+            set args.file_input = null
+          end
+
+        else if argv[i] == "-i" and !args.input_checked then
+          set args.input_checked = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file = argv[i + 1]
+            set extension = strrchr(file, '.')
+
+            if extension != null and extension == ".bin" then
+              set args.is_input_binary = true
+              set error = validate_file(argv[i + 1], ".bin")
+              if error == EXIT_FAILURE then return EXIT_FAILURE
+            else if extension != null and extension == ".txt" then
+              set error = validate_file(argv[i + 1], ".txt")
+              if error == EXIT_FAILURE then return EXIT_FAILURE
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set args.file_input = argv[i + 1]
+            set i = i + 1
+          else
+            set args.is_input_binary = false
+            set args.file_input = null
+          end
+
+        else if argv[i] == "-ob" and !args.output_checked then
+          set args.output_checked = true
+          set args.is_output_binary = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file_name = argv[i + 1]
+            set extension = strrchr(file_name, '.')
+
+            if extension != null then
+              if extension != ".bin" then
+                print "error: file extension does not match specified input [${argv[i]}]" to stderr
+                return EXIT_FAILURE
+              end
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set error = validate_file(argv[i + 1], ".bin")
+            if error == EXIT_FAILURE then return EXIT_FAILURE
+
+            set args.file_output = argv[i + 1]
+            set i = i + 1
+          else
+            set args.file_output = null
+          end
+
+        else if argv[i] == "-ot" and !args.output_checked then
+          set args.output_checked = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file_name = argv[i + 1]
+            set extension = strrchr(file_name, '.')
+
+            if extension != null then
+              if extension != ".txt" then
+                print "error: file extension does not match specified input [${argv[i]}]" to stderr
+                return EXIT_FAILURE
+              end
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set error = validate_file(argv[i + 1], ".txt")
+            if error == EXIT_FAILURE then return EXIT_FAILURE
+
+            set args.file_output = argv[i + 1]
+            set i = i + 1
+          else
+            set args.file_output = null
+          end
+
+        else if argv[i] == "-o" and !args.output_checked then
+          set args.output_checked = true
+          if i + 1 < argc and argv[i + 1][0] != '-' then
+            set file = argv[i + 1]
+            set extension = strrchr(file, '.')
+
+            if extension != null and extension == ".bin" then
+              set args.is_output_binary = true
+              set error = validate_file(argv[i + 1], ".bin")
+              if error == EXIT_FAILURE then return EXIT_FAILURE
+            else if extension != null and extension == ".txt" then
+              set error = validate_file(argv[i + 1], ".txt")
+              if error == EXIT_FAILURE then return EXIT_FAILURE
+            else
+              print "error: file [${argv[i + 1]}] has no extension." to stderr
+              return EXIT_FAILURE
+            end
+
+            set args.file_output = argv[i + 1]
+            set i = i + 1
+          else
+            set args.file_output = null
+            set args.is_output_binary = false
+          end
+        end
+      end
+    end
+
+    if !args.input_checked then
+      set args.file_input = null
+    end
+    if !args.output_checked then
+      set args.is_output_binary = false
+      set args.file_output = null
+    end
+  end
+
+  return error
+end
