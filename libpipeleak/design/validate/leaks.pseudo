@@ -1,0 +1,229 @@
+function flow_analyzer(level, file_output, ob) do
+  set leak = false
+
+  for i = 0 to level.rows - 1 do
+    for j = 0 to level.cols - 1 do
+
+      if level.map[i][j].openings[0] then
+        if i == 0 then
+          set dead_end = true
+          set found = false
+
+          for k = 0 to level.hydrants_amount - 1 do
+            if i == level.hydrants[k].row_position - 1 and j == level.hydrants[k].col_position - 1 then
+              if level.hydrants[k].facing == NORTH then
+                set dead_end = false
+                break
+              else
+                if file_output == null then
+                  call leak_reporter(i + 1, j + 1, NORTH, file_output, ob)
+                  set found = true
+                  set leak = true
+                  break
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            for k = 0 to level.drains_amount - 1 do
+              if i == level.drains[k].row_position - 1 and j == level.drains[k].col_position - 1 then
+                if level.drains[k].facing == NORTH then
+                  set dead_end = false
+                  break
+                else
+                  if file_output == null then
+                    call leak_reporter(i + 1, j + 1, NORTH, file_output, ob)
+                    set found = true
+                    set leak = true
+                    break
+                  end
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            call leak_reporter(i + 1, j + 1, NORTH, file_output, ob)
+            set leak = true
+          end
+        else if not level.map[i - 1][j].openings[2] then
+          call leak_reporter(i + 1, j + 1, NORTH, file_output, ob)
+          set leak = true
+        end
+      else
+        call hydrant_leak_check(level, i, j, &leak, NORTH, ob, file_output)
+        call drain_leak_check(level, i, j, &leak, NORTH, ob, file_output)
+      end
+
+      if level.map[i][j].openings[1] then
+        if j + 1 >= level.cols then
+          set dead_end = true
+          set found = false
+
+          for k = 0 to level.hydrants_amount - 1 do
+            if i == level.hydrants[k].row_position - 1 and j == level.hydrants[k].col_position - 1 then
+              if level.hydrants[k].facing == EAST then
+                set dead_end = false
+                break
+              else
+                if file_output == null then
+                  call leak_reporter(i + 1, j + 1, EAST, file_output, ob)
+                  set found = true
+                  set leak = true
+                  break
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            for k = 0 to level.drains_amount - 1 do
+              if i == level.drains[k].row_position - 1 and j == level.drains[k].col_position - 1 then
+                if level.drains[k].facing == EAST then
+                  set dead_end = false
+                  break
+                else
+                  if file_output == null then
+                    call leak_reporter(i + 1, j + 1, EAST, file_output, ob)
+                    set found = true
+                    set leak = true
+                    break
+                  end
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            call leak_reporter(i + 1, j + 1, EAST, file_output, ob)
+            set leak = true
+          end
+        else if not level.map[i][j + 1].openings[3] then
+          call leak_reporter(i + 1, j + 1, EAST, file_output, ob)
+          set leak = true
+        end
+      else
+        call hydrant_leak_check(level, i, j, &leak, EAST, ob, file_output)
+        call drain_leak_check(level, i, j, &leak, EAST, ob, file_output)
+      end
+
+      if level.map[i][j].openings[2] then
+        if i + 1 >= level.rows then
+          set dead_end = true
+          set found = false
+
+          for k = 0 to level.hydrants_amount - 1 do
+            if i == level.hydrants[k].row_position - 1 and j == level.hydrants[k].col_position - 1 then
+              if level.hydrants[k].facing == SOUTH then
+                set dead_end = false
+                break
+              else
+                if file_output == null then
+                  call leak_reporter(i + 1, j + 1, SOUTH, file_output, ob)
+                  set found = true
+                  set leak = true
+                  break
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            for k = 0 to level.drains_amount - 1 do
+              if i == level.drains[k].row_position - 1 and j == level.drains[k].col_position - 1 then
+                if level.drains[k].facing == SOUTH then
+                  set dead_end = false
+                  break
+                else
+                  if file_output == null then
+                    call leak_reporter(i + 1, j + 1, SOUTH, file_output, ob)
+                    set found = true
+                    set leak = true
+                    break
+                  end
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            call leak_reporter(i + 1, j + 1, SOUTH, file_output, ob)
+            set leak = true
+          end
+        else if not level.map[i + 1][j].openings[0] then
+          call leak_reporter(i + 1, j + 1, SOUTH, file_output, ob)
+          set leak = true
+        end
+      else
+        call hydrant_leak_check(level, i, j, &leak, SOUTH, ob, file_output)
+        call drain_leak_check(level, i, j, &leak, SOUTH, ob, file_output)
+      end
+
+      if level.map[i][j].openings[3] then
+        if j == 0 then
+          set dead_end = true
+          set found = false
+
+          for k = 0 to level.hydrants_amount - 1 do
+            if i == level.hydrants[k].row_position - 1 and j == level.hydrants[k].col_position - 1 then
+              if level.hydrants[k].facing == WEST then
+                set dead_end = false
+                break
+              else
+                if file_output == null then
+                  call leak_reporter(i + 1, j + 1, WEST, file_output, ob)
+                  set found = true
+                  set leak = true
+                  break
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            for k = 0 to level.drains_amount - 1 do
+              if i == level.drains[k].row_position - 1 and j == level.drains[k].col_position - 1 then
+                if level.drains[k].facing == WEST then
+                  set dead_end = false
+                  break
+                else
+                  if file_output == null then
+                    call leak_reporter(i + 1, j + 1, WEST, file_output, ob)
+                    set found = true
+                    set leak = true
+                    break
+                  end
+                end
+              end
+            end
+          end
+
+          if dead_end and not found then
+            call leak_reporter(i + 1, j + 1, WEST, file_output, ob)
+            set leak = true
+          end
+        else if not level.map[i][j - 1].openings[1] then
+          call leak_reporter(i + 1, j + 1, WEST, file_output, ob)
+          set leak = true
+        end
+      else
+        call hydrant_leak_check(level, i, j, &leak, WEST, ob, file_output)
+        call drain_leak_check(level, i, j, &leak, WEST, ob, file_output)
+      end
+
+    end
+  end
+
+  if leak == false then
+    if not ob then
+      if file_output == null then
+        output "solved"
+      else
+        set output = open file_output for writing
+        output "solved"
+        close output
+      end
+    end
+  end
+end

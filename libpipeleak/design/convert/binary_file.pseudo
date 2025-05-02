@@ -1,0 +1,85 @@
+function convert_to_binary_file(file_name, file_output, ib, level) do
+  set error = SUCCESS
+
+  if ib == false then
+    set error = create_level_txt(file_name, level)
+    if error == FAILURE then
+      output "error: failed to load level"
+      return error
+    end
+  else if file_name == null and ib == true then
+    set error = create_level_bin_standard(level)
+    if error == FAILURE then
+      output "error: failed to load level"
+      return error
+    end
+  else if file_name != null and ib == true then
+    set error = create_level_bin_file(file_name, level)
+    if error == FAILURE then
+      output "error: failed to load level"
+      return error
+    end
+  end
+
+  open file_output for writing in binary mode as file
+
+  // valores iniciales
+  
+  write level.rows to file as uint32
+  write level.cols to file as uint32
+  write level.hydrants_amount to file as uint32
+  write level.drains_amount to file as uint32
+
+  // hydrants
+  for i = 0 to level.hydrants_amount - 1 do
+    write level.hydrants[i].row_position to file as uint32
+    write level.hydrants[i].col_position to file as uint32
+    write level.hydrants[i].facing to file as char
+  end
+
+  // drains
+  for i = 0 to level.drains_amount - 1 do
+    write level.drains[i].row_position to file as uint32
+    write level.drains[i].col_position to file as uint32
+    write level.drains[i].facing to file as char
+  end
+
+  // array
+  set counter = 0
+  set cell_amount = level.rows * level.cols
+  allocate id_values[cell_amount] as byte array
+
+  if id_values == null then
+    output "error: failed to allocate memory"
+    set error = FAILURE
+    return error
+  end
+
+  for i = 0 to level.rows - 1 do
+    for j = 0 to level.cols - 1 do
+      set id_values[counter] = level.map[i][j].id
+      increment counter
+    end
+  end
+
+  set index_counter = 0
+  while index_counter < cell_amount do
+    if index_counter + 1 < cell_amount then
+      set compact_value = (id_values[index_counter] << 4) | id_values[index_counter + 1]
+      write compact_value to file as byte
+    else
+      set compact_value = id_values[index_counter] << 4
+      write compact_value to file as byte
+    end
+    increment index_counter by 2
+  end
+
+  // Free memory
+  close file
+  free id_values
+  free level.hydrants
+  free level.drains
+  call destroy_pipe_matrix(level.map, level.rows)
+
+  return error
+end

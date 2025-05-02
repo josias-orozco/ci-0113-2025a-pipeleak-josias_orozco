@@ -1,0 +1,59 @@
+function create_level_bin_standard(level) do
+  set error = SUCCESS
+
+  level.rows = read_hex_unsigned_int32(error)
+  level.cols = read_hex_unsigned_int32(error)
+  level.hydrants_amount = read_hex_unsigned_int32(error)
+  level.drains_amount = read_hex_unsigned_int32(error)
+
+  if error == FAILURE then
+    output "error: invalid data"
+    return FAILURE
+  end
+
+  level.map = create_pipe_matrix(level.rows, level.cols)
+  level.hydrants = allocate array of hydrants with size level.hydrants_amount
+  level.drains = allocate array of drains with size level.drains_amount
+
+
+  for i = 0 to level.hydrants_amount - 1 do
+    create hydrant_aux with row_position = 0, col_position = 0, facing = null
+    declare direction as char
+
+
+    hydrant_aux.row_position = read_hex_unsigned_int32(error)
+    hydrant_aux.col_position = read_hex_unsigned_int32(error)
+    if read from stdin direction as hex byte fails or error == FAILURE then
+      output "error: failed to read hydrant [i + 1] data"
+      return FAILURE
+    end
+
+    if hydrant_aux.row_position == 1 or
+       hydrant_aux.row_position == level.rows or
+       hydrant_aux.col_position == 1 or
+       hydrant_aux.col_position == level.cols then
+      switch direction
+        case 'N': hydrant_aux.facing = 'N'
+        case 'S': hydrant_aux.facing = 'S'
+        case 'E': hydrant_aux.facing = 'E'
+        case 'W': hydrant_aux.facing = 'W'
+        default:
+          output "error: invalid direction: direction"
+          return FAILURE
+      end
+      level.hydrants[i] = hydrant_aux
+    else
+      output "error: invalid hydrant (row, col)"
+      return FAILURE
+    end
+  end
+
+  for i = 0 to level.hydrants_amount - 1 do
+    if level.hydrants[i].row_position == 0 and
+       level.hydrants[i].col_position == 0 and
+       level.hydrants[i].facing == null then
+      output "error: not enough hydrant data"
+      return FAILURE
+    end
+  end
+end

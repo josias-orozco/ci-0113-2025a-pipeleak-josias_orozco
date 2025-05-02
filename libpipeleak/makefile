@@ -11,7 +11,7 @@ build/convert.o: include/convert.h src/convert.c | build
 build/common.o: include/common.h src/common.c | build
 	gcc -std=c17 -Wall -Wextra -g -c -Iinclude src/common.c -o build/common.o
 
-lib/libpipeleak.a: build/validate.o build/convert.o build/common.o | bin
+lib/libpipeleak.a: build/validate.o build/convert.o build/common.o | lib
 	ar rcs lib/libpipeleak.a build/validate.o build/convert.o build/common.o
 
 lint:
