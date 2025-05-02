@@ -196,6 +196,10 @@ int convert_to_binary_standard(char* file_name, bool ib,
   for (uint32_t i = 0; i < level->hydrants_amount; ++i) {
     print_hex_le(level->hydrants[i].row_position, &bytes_printed);
     print_hex_le(level->hydrants[i].col_position, &bytes_printed);
+    if (bytes_printed == 16) {
+      fprintf(stdout, "\n");
+      bytes_printed = 0;
+    }
     fprintf(stdout, "%02X ", (unsigned char)level->hydrants[i].facing);
     bytes_printed++;
   }
@@ -204,6 +208,10 @@ int convert_to_binary_standard(char* file_name, bool ib,
   for (uint32_t i = 0; i < level->drains_amount; ++i) {
     print_hex_le(level->drains[i].row_position, &bytes_printed);
     print_hex_le(level->drains[i].col_position, &bytes_printed);
+    if (bytes_printed == 16) {
+      fprintf(stdout, "\n");
+      bytes_printed = 0;
+    }
     fprintf(stdout, "%02X ", (unsigned char)level->drains[i].facing);
     bytes_printed++;
   }
