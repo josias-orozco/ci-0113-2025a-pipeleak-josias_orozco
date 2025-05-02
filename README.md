@@ -51,9 +51,9 @@ Este podrá ser convertido a la siguiente representación binaria (en este caso 
 
 Para utilizar el programa, usted podrá hacer uso del comando **```pipeleak```**. Este cuenta con dos opciones:
 
-**```validate```** Permite acceder al validador de niveles.
+- **```validate```** Permite acceder al validador de niveles.
 
-**```convert```** Permite acceder a la conversión texto/binario.
+- **```convert```** Permite acceder a la conversión texto/binario.
 
 En caso de ingresar una opción desconocida, el programa le indicará lo siguiente:
 
@@ -75,25 +75,25 @@ En general, se sigue la siguiente lógica:
 
 ### Entrada
 
--Si se provee el argumento ```-it file.txt```, el nivel debe leer del archivo de texto indicado por ```file.txt```. Si se provee el argumento ```-it``` pero se omite ```file.txt```, se cargará el nivel textual de la entrada estándar.
+- Si se provee el argumento ```-it file.txt```, el nivel debe leer del archivo de texto indicado por ```file.txt```. Si se provee el argumento ```-it``` pero se omite ```file.txt```, se cargará el nivel textual de la entrada estándar.
 
--Si se provee el argumento ```-ib file.bin```, el nivel debe leerse del archivo binario indicado por ```file.bin```. Si se provee el argumento ```-ib``` pero se omite ```file.bin```, se leerá el nivel binario de la entrada estándar.
+- Si se provee el argumento ```-ib file.bin```, el nivel debe leerse del archivo binario indicado por ```file.bin```. Si se provee el argumento ```-ib``` pero se omite ```file.bin```, se leerá el nivel binario de la entrada estándar.
 
--Si se provee el argumento ```-i filename```, el nivel debe leerse del archivo indicado por ```filename``` y se inferirá el formato a partir de la extensión del archivo: bin para binario, cualquier otra para texto. Si se provee el argumento ```-i``` pero se omite ```filename```, se leerá el nivel textual de la entrada estándar.
+- Si se provee el argumento ```-i filename```, el nivel debe leerse del archivo indicado por ```filename``` y se inferirá el formato a partir de la extensión del archivo: bin para binario, cualquier otra para texto. Si se provee el argumento ```-i``` pero se omite ```filename```, se leerá el nivel textual de la entrada estándar.
 
--Si no se provee ninguno de los anteriores, el nivel se leerá en forma textual de la entrada estándar.
+- Si no se provee ninguno de los anteriores, el nivel se leerá en forma textual de la entrada estándar.
 
 ### Salida
 
--Si se provee el argumento ```-ot file.txt```, el nivel debe imprimirse en el archivo de texto indicado por ```file.txt```, indiferentemente del formato de la entrada. Si se provee el argumento ```-ot``` pero se omite ```file.txt```, se imprimirá el nivel textual en la salida estándar.
+- Si se provee el argumento ```-ot file.txt```, el nivel debe imprimirse en el archivo de texto indicado por ```file.txt```, indiferentemente del formato de la entrada. Si se provee el argumento ```-ot``` pero se omite ```file.txt```, se imprimirá el nivel textual en la salida estándar.
 
--Si se provee el argumento ```-ob file.bin```, el nivel debe imprimirse en el archivo binario indicado por ```file.bin```, indiferentemente del formato de la entrada. Si se provee el argumento ```-ob``` pero se omite ```file.bin```, se imprimirá el nivel binario en la salida estándar.
+- Si se provee el argumento ```-ob file.bin```, el nivel debe imprimirse en el archivo binario indicado por ```file.bin```, indiferentemente del formato de la entrada. Si se provee el argumento ```-ob``` pero se omite ```file.bin```, se imprimirá el nivel binario en la salida estándar.
 
--Si se provee el argumento ```-o filename```, el nivel debe imprimirse en el archivo indicado por ```filename``` que tendrá el mismo formato (textual o binario) que tiene la entrada. Si se provee el argumento ```-o``` pero se omite ```filename```, se imprimirá el nivel textual o binaria en la salida estándar.
+- Si se provee el argumento ```-o filename```, el nivel debe imprimirse en el archivo indicado por ```filename``` que tendrá el mismo formato (textual o binario) que tiene la entrada. Si se provee el argumento ```-o``` pero se omite ```filename```, se imprimirá el nivel textual o binaria en la salida estándar.
 
--Si no se provee ninguno de los anteriores, el nivel debe imprimirse en forma textual en la salida estándar.
+- Si no se provee ninguno de los anteriores, el nivel debe imprimirse en forma textual en la salida estándar.
 
-Finalmente, si ingresa el parámetro ```--help``` se le mostrará el siguiente menú de ayuda:
+- Finalmente, si ingresa el parámetro ```--help``` se le mostrará el siguiente menú de ayuda:
 
 ```Uso: pipeleak <accion> [argumentos]
 Acciones:
@@ -113,9 +113,9 @@ En caso de omitir un archivo, este se asumirá como entrada/salida estándar.
 
 ### Ejemplos de uso
 
-Para todos los ejemplos a continuación, se hará uso del siguiente nivel:
+Se tiene el siguiente nivel:
 
-```C
+```c
 6 6 4 4
 
 1 3 N
@@ -135,7 +135,7 @@ Para todos los ejemplos a continuación, se hará uso del siguiente nivel:
 0 0 A A 0 0
 ```
 
-Y su representación binaria (en un volcado hexadecimal):
+Además, su representación binaria (en un volcado hexadecimal):
 
 ```C
 05 00 00 00 05 00 00 00 02 00 00 00 02 00 00 00 
@@ -147,7 +147,7 @@ Y su representación binaria (en un volcado hexadecimal):
 
 ***Validate:***
 
--```pipeleak validate -it input00.txt -ot output00.txt``` En ```output00.txt``` se observará:
+- ```pipeleak validate -it input00.txt -ot output00.txt``` En ```output00.txt``` se observará:
 
 ```C
 leak 2 3 S
@@ -160,8 +160,7 @@ leak 5 3 N
 leak 5 4 N
 ```
 
--```pipeleak validate -it input00.txt -ob output00.bin``` En ```output00.bin``` se observará
- (representado por un volcado hexadecimal):
+- ```pipeleak validate -it input00.txt -ob output00.bin``` En ```output00.bin``` se observará (representado por un volcado hexadecimal):
 
 ```C
 02 00 00 00 03 00 00 00 53
@@ -174,7 +173,7 @@ leak 5 4 N
 05 00 00 00 04 00 00 00 4E
 ```
 
--```pipeleak validate -ib input00.bin -ot output00.txt``` En ```output00.txt``` se observará:
+- ```pipeleak validate -ib input00.bin -ot output00.txt``` En ```output00.txt``` se observará:
 
 ```C
 leak 2 3 S
@@ -187,7 +186,7 @@ leak 5 3 N
 leak 5 4 N
 ```
 
--```pipeleak validate -ib input00.bin -ot output00.bin``` En ```output00.bin``` se observará:
+- ```pipeleak validate -ib input00.bin -ob output00.bin``` En ```output00.bin``` se observará:
 
 ```C
 02 00 00 00 03 00 00 00 53
@@ -199,6 +198,139 @@ leak 5 4 N
 05 00 00 00 03 00 00 00 4E
 05 00 00 00 04 00 00 00 4E
 ```
+
+***Convert:***
+
+Para hacer de los ejemplos algo más sencillo, se usará un nivel más pequeño:
+
+```C
+2 4 2 1
+
+1 1 N
+1 4 E
+2 4 S
+
+C 7 7 5
+0 6 D 3
+```
+
+- ```pipeleak convert -i input00.bin -ot output00.txt```
+El volcado hexadecimal de ```input00.bin``` es el siguiente:
+
+```C
+02 00 00 00 04 00 00 00 02 00 00 00 01 00 00 00
+01 00 00 00 01 00 00 00 4e 01 00 00 00 04 00 00
+00 45 02 00 00 00 04 00 00 00 53 c7 75 06 d3
+```
+
+Por lo tanto, la salida en ```output00.txt```:
+
+```C
+2 4 2 1
+
+1 1 N
+1 4 E
+2 4 S
+
+C 7 7 5
+0 6 D 3
+```
+
+- ```pipeleak convert -ob -it input00.txt```
+Lee en ``input00.txt`` el nivel del inicio e interpreta que la salida es estándar binaria, por lo que se imprime:
+
+```C
+02 00 00 00 04 00 00 00 02 00 00 00 01 00 00 00
+01 00 00 00 01 00 00 00 4e 01 00 00 00 04 00 00
+00 45 02 00 00 00 04 00 00 00 53 c7 75 06 d3
+```
+
+- ```pipeleak convert -ib -ob```
+Tanto la entrada como la salida es estándar binaria, por lo que si el usuario ingresa el volcado hexadecimal del nivel del inicio, se puede esperar lo mismo en la salida.
+
+- ```pipeleak convert -ot output00.txt -it```
+El usuario ingresa en la entrada estándar el nivel del inicio de forma textual, el cual se le recuerda que es el siguiente:
+
+```C
+2 4 2 1
+
+1 1 N
+1 4 E
+2 4 S
+
+C 7 7 5
+0 6 D 3
+```
+
+Lo mismo se verá reflejado en ```output00.txt```.
+
+### Manejo de errores
+
+***Comando de la biblioteca:***
+
+Por lo general, el ingreso de una opción o parámetro desconocido terminará la ejecución del programa y se le sugerirá al usuario el uso de ```--help```. Un mensaje a esperar sería ```error: no action specified. provide an action or use the command --help for usage instructions.```
+
+Asimismo, la extensión de un archivo deberá corresponder al tipo especificado por el parámetero. Es decir, si se ingresa ```-it``` se espera un archivo con extensión ```.txt```, de lo contrario, se considera una entrada errónea y se reportará con el mensaje: ```"error: file extension does not match specified input [%s]```, siendo ```%s``` el parámetro ingresado.
+
+***Lectura de un nivel:***
+
+Una entrada de datos iniciales inválida producirá el error: ```error: invalid data.```
+Esto se refiere a omitir la cantidad de filas, columnas, hidrantes o drenajes.
+
+Posteriormente, si no se ingresa un formáto válido para los datos de un hidrante/columna. Por ejemplo, ingresar ```1 N``` en lugar de ```1 3 N```, producirá el error ```error: invalid hydrant format``` o ```error: invalid drain format```. Además, la dirección de cada hidrante/drenaje debe corresponder a una dirección cardinal, de lo contrario, se reporta ```error: invalid direction: '%c'.```, siendo ```%c``` la dirección errónea.
+
+Por otro lado, si el usuario ingresa menos datos de los esperados para hidrantes/drenajes. El programa lo reportará con el error ```error: not enough hydrant data.``` o bien ```error: not enough drain data.```
+
+Para la matriz, cualquier entrada que no corresponda a un valor hexadecimal (0-F) o bien, si se ingresan menos datos de los esperados, se mostrará el error ```error: invalid matrix format.```
+
+## Manual de desarrollador
+
+### Estructura de archivos
+
+***Proyecto:***
+
+|  Recurso     | Descripción                     |
+|--------------|---------------------------------|
+| libpipeleak/ | Biblioteca del programa         |
+| pipeleak/    | Comando usado por la biblioteca |
+| testpipeleak/| Pruebas unitarias               |
+| common/      | Archivos compartidos            |
+
+***Libpipeleak:***
+
+|  Recurso     | Contenidos                         |
+|--------------|------------------------------------|
+| build/       | Archivos objeto                    |
+| design/      | Pseudocódigo                       |
+| doc/         | Documentación                      |
+| include/     | Archivos .h                        |
+| lib/         | Biblioteca estática                |
+| src/         | Archivos .c                        |
+| doxyfile     | Archivo doxyfile para documentación|
+| makefile     | Makefile del directorio            |
+
+***Pipeleak:***
+
+|  Recurso     | Contenidos                                    |
+|--------------|-----------------------------------------------|
+| bin/         | Ejecutable del comando usado por la biblioteca|
+| build/       | Archivos objeto                               |
+| design/      | Pseudocódigo                                  |
+| doc/         | Documentación                                 |
+| include/     | Archivos .h                                   |
+| src/         | Archivos .c                                   |
+| makefile     | Makefile del directorio                       |
+
+***Testpipeleak:***
+
+|  Recurso     | Contenidos                           |
+|--------------|--------------------------------------|
+| bin/         | Ejecutable de las pruebas unitarias  |
+| build/       | Archivos objeto                      |
+| src/         | Archivos .c                          |
+| makefile     | Makefile del directorio              |
+
+## Instrucciones de uso
 
 ## Créditos
 
