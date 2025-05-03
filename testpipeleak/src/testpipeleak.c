@@ -8,32 +8,34 @@
 
 #include "common.h"
 
-// Macros.
+// Espera que dos argumentos sean iguales.
 #define EXPECTED_EQUAL(expr_1, expr_2) do { \
   if ((expr_1) != (expr_2)) { \
     fprintf(stderr, "%s == %s, FAILED\n", #expr_1, #expr_2); \
   } \
 } while (0)
 
+// Espera que dos argumentos sean diferentes.
 #define EXPECTED_DIFFERENT(expr_1, expr_2) do { \
   if ((expr_1) == (expr_2)) { \
     fprintf(stderr, "%s != %s, FAILED\n", #expr_1, #expr_2); \
   } \
 } while (0)
 
+// Espera un error.
 #define EXPECTED_ERROR(expr) do { \
   if ((expr) == 0) { \
     fprintf(stderr, "%s expected to FAIL, but SUCCEEDED\n", #expr); \
   } \
 } while (0)
 
+// Espera que no haya error.
 #define EXPECTED_NO_ERROR(expr) do { \
   if ((expr) != 0) { \
     fprintf(stderr, "%s expected to SUCCEED, but FAILED\n", #expr); \
   } \
 } while (0)
 
-// Firmas.
 void test_id_to_pipe();
 void test_matrix_creation();
 void test_read_uint32_hex_standard();
@@ -78,6 +80,7 @@ void test_matrix_creation() {
   uint32_t rows = 10;
   uint32_t cols = 10;
 
+  // Espera que la matriz se haya creado exitosamente.
   pipe_t** matrix_1 = create_pipe_matrix(rows, cols);
   EXPECTED_DIFFERENT(matrix_1, NULL);
   destroy_pipe_matrix(matrix_1, rows);
@@ -85,6 +88,7 @@ void test_matrix_creation() {
   rows = 120;
   cols = 120;
 
+  // Espera que la matriz se haya creado exitosamente.
   pipe_t** matrix_2 = create_pipe_matrix(rows, cols);
   EXPECTED_DIFFERENT(matrix_2, NULL);
   destroy_pipe_matrix(matrix_2, rows);
