@@ -115,7 +115,7 @@ En caso de omitir un archivo, este se asumirá como entrada/salida estándar.
 
 Se tiene el siguiente nivel:
 
-```c
+```C
 6 6 4 4
 
 1 3 N
@@ -316,6 +316,7 @@ Para la matriz, cualquier entrada que no corresponda a un valor hexadecimal (0-F
 | bin/         | Ejecutable del comando usado por la biblioteca|
 | build/       | Archivos objeto                               |
 | design/      | Pseudocódigo                                  |
+| tests/       | Casos de prueba                               |
 | doc/         | Documentación                                 |
 | include/     | Archivos .h                                   |
 | src/         | Archivos .c                                   |
@@ -331,6 +332,28 @@ Para la matriz, cualquier entrada que no corresponda a un valor hexadecimal (0-F
 | makefile     | Makefile del directorio              |
 
 ## Instrucciones de uso
+
+***Compilado:***
+
+Para compilar la biblioteca, el comando y las pruebas unitarias, se debe ubicar en el directorio del proyecto y hacer uso del makefile con el comando en la terminal ```make```. Posteriormente, se generarán todos los archivos necesarios para la ejecución del programa.
+
+***Ejecución del programa:***
+
+El ejecutable del comando se encontrará en ```pipeleak/bin``` usted deberá ubicarse en este directorio en donde podrá, mediante el uso de la terminal, ejecutar el programa con los argumentos que desee y que ya fueron explicados en el **Manual de usuario**.
+
+***Pruebas Unitarias:***
+
+Las pruebas unitarias podrán ejecutarse en el directorio principal del proyecto haciendo uso del makefile. Utilice ```make unittest``` para compilar los archivos necesarios y ejecutar las pruebas. La terminal, posteriormente, le mostrará los resultados.
+
+***Pruebas de caja negra:***
+
+Con el makefile ubicado en el directorio principal del proyecto usted podrá ejecutar, rápidamente, las pruebas de caja negra para cada caso de prueba mediante el comando ```make bbt-txt``` en la terminal para los niveles en texto, o bien ```make bbt-bin``` si desea hacer lo mismo con los niveles en binario. Este procederá a realizar un ```validate``` a cada uno de los archivos de prueba y le mostrará el reporte de fugas (o solución) de cada nivel en salida estándar. Si usted quiere agregar un nuevo caso de prueba, deberá hacerlo en el directorio ```pipeleak/tests/``` creando una carpeta llamada ```levelNNN```, siendo ```NNN``` su enumeración. Dentro deberá almacenar su caso de prueba con el nombre ```input.txt``` o ```input.bin``` dependiendo del tipo deseado. Asimismo, agregue los archivos en donde se guardarán las salidas textuales y binarias. Finalmente, cree un archivo de texto en donde se muestre el resultado esperado en la validación de dicho nivel.
+
+***Otros:***
+
+Si desea realizar una limpieza en todos los directiorios, ubíquese en el directorio principal del proyecto y ejecute el comando en terminal ```make clean```. En caso de querer ejecutar nuevamente el programa, deberá crear sus archivos mediante el comando ```make```
+
+Si desea analizar el código de los archivos ```.c``` y ```.h``` del proyecto con la herramienta ***cpplint***, utilice ```make lint```en el directorio principal del proyecto.
 
 ## Créditos
 

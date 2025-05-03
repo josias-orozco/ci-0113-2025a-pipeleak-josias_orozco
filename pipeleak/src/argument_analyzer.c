@@ -6,7 +6,7 @@
 #include "argument_analyzer.h"
 
 // Función para analizar los argumentos.
-int analyze_arguments(int argc, char* argv[], arg_data_t* args) {
+int analyze_arguments(const int argc, char* argv[], arg_data_t* args) {
   int error = EXIT_SUCCESS;
 
   // Análisis de la acción a realizar.
@@ -264,7 +264,7 @@ void print_help() {
 }
 
 // Función para obtener la acción a realizar.
-action_type get_action(char* action) {
+action_type get_action(const char* action) {
   if (strcmp(action, "validate") == 0) return action_validate;
   if (strcmp(action, "convert") == 0) return action_convert;
   if (strcmp(action, "--help") == 0) return action_help;
@@ -272,7 +272,7 @@ action_type get_action(char* action) {
 }
 
 // Función para validar si un archivo existe.
-int validate_file(char* filename, char* expected_extension) {
+int validate_file(const char* filename, const char* expected_extension) {
   int error = EXIT_SUCCESS;
   if (strcmp(expected_extension, ".txt") == 0) {
     // Verificar que el archivo exista.

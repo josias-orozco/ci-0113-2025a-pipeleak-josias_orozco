@@ -18,8 +18,8 @@
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int convert_to_text(char* file_name, char* file_output, bool ib,
-  level_t* level);
+int convert_to_text(const char* file_name, const char* file_output,
+  const bool ib, level_t* level);
 
 /**
  * @brief Función para convertir un nivel a binario en salida estándar.
@@ -28,7 +28,7 @@ int convert_to_text(char* file_name, char* file_output, bool ib,
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int convert_to_binary_standard(char* file_name, bool ib,
+int convert_to_binary_standard(const char* file_name, const bool ib,
   level_t* level);
 
 /**
@@ -39,5 +39,5 @@ int convert_to_binary_standard(char* file_name, bool ib,
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int convert_to_binary_file(char* file_name, char* file_output, bool ib,
-  level_t* level);
+int convert_to_binary_file(const char* file_name, const char* file_output,
+  const bool ib, level_t* level);

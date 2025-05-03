@@ -6,8 +6,8 @@
 #include "common.h"
 
 // Función para convertir un nivel a salida textual.
-int convert_to_text(char* file_name, char* file_output, bool ib,
-  level_t* level) {
+int convert_to_text(const char* file_name, const char* file_output,
+  const bool ib, level_t* level) {
   int error = EXIT_SUCCESS;
 
   // Lectura de la entrada.
@@ -70,8 +70,8 @@ int convert_to_text(char* file_name, char* file_output, bool ib,
 }
 
 // Función para convertir un nivel a salida en archivo binario.
-int convert_to_binary_file(char* file_name, char* file_output, bool ib,
-  level_t* level) {
+int convert_to_binary_file(const char* file_name, const char* file_output,
+  const bool ib, level_t* level) {
     int error = EXIT_SUCCESS;
 
     // Lectura de la entrada.
@@ -158,7 +158,7 @@ int convert_to_binary_file(char* file_name, char* file_output, bool ib,
   }
 
 // Función para convertir un nivel a salida estándar binaria.
-int convert_to_binary_standard(char* file_name, bool ib,
+int convert_to_binary_standard(const char* file_name, const bool ib,
   level_t* level) {
   int error = EXIT_SUCCESS;
 

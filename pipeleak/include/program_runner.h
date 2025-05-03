@@ -3,5 +3,5 @@
 #define PROGRAM_RUNNER_H
 #include "argument_analyzer.h"
 
-int run_progam(int argc, char* argv[]);
+int run_progam(const int argc, char* argv[]);
 #endif

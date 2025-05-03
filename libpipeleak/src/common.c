@@ -7,7 +7,7 @@
 #include "common.h"
 
 // Funcion para crear un nivel a partir de texto.
-int create_level_txt(char* file_name, level_t* level) {
+int create_level_txt(const char* file_name, level_t* level) {
   int error = EXIT_SUCCESS;
 
   // Lectura del archivo.
@@ -163,7 +163,7 @@ int create_level_txt(char* file_name, level_t* level) {
 }
 
 // Función para crear un nivel a partir de un archivo binario.
-int create_level_bin_file(char* file_name, level_t* level) {
+int create_level_bin_file(const char* file_name, level_t* level) {
   int error = EXIT_SUCCESS;
   FILE* file = fopen(file_name, "rb");
 
@@ -539,7 +539,7 @@ void destroy_pipe_matrix(pipe_t** matrix, const uint32_t rows) {
 }
 
 // Función para convertir un id a una pipe.
-pipe_t id_to_pipe(uint32_t pipe_id) {
+pipe_t id_to_pipe(const uint32_t pipe_id) {
   pipe_t pipe = {
     .id = pipe_id,
   };
@@ -552,7 +552,7 @@ pipe_t id_to_pipe(uint32_t pipe_id) {
 }
 
 // Función para imprimir números de 4 bytes en hex little endian.
-void print_hex_le(uint32_t number, int* counter) {
+void print_hex_le(const uint32_t number, int* counter) {
   // Convierte el puntero a un número en un array de bytes.
   uint8_t* bytes = (uint8_t*)&number;
 

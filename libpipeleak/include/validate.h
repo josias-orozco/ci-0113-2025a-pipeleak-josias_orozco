@@ -21,8 +21,8 @@
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int validate_level_text(char* file_name, char* file_output, bool ob,
-  level_t* level);
+int validate_level_text(const char* file_name, const char* file_output,
+  const bool ob, level_t* level);
 
 /**
  * @brief Función que valida un nivel de pipeleak en un archivo binario.
@@ -32,8 +32,8 @@ int validate_level_text(char* file_name, char* file_output, bool ob,
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int validate_level_binary_file(char* file_name, char* file_output, bool ob,
-  level_t* level);
+int validate_level_binary_file(const char* file_name, const char* file_output,
+  const bool ob, level_t* level);
 
 /**
  * @brief Función que valida un nivel de pipeleak en la entrada estándar binaria.
@@ -42,7 +42,7 @@ int validate_level_binary_file(char* file_name, char* file_output, bool ob,
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int validate_level_binary_standard(char* file_output, bool ob,
+int validate_level_binary_standard(const char* file_output, const bool ob,
   level_t* level);
 
 #endif

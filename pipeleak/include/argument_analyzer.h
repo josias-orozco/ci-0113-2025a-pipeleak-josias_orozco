@@ -28,14 +28,14 @@ struct arguments {
 typedef struct arguments arg_data_t;
 
 // Funcion para analizar argumentos.
-int analyze_arguments(int argc, char* argv[], arg_data_t* args);
+int analyze_arguments(const int argc, char* argv[], arg_data_t* args);
 
-int validate_file(char* filename, char* expected_extension);
+int validate_file(const char* filename, const char* expected_extension);
 
 // Funcion para imprimir ayuda en salida estandar.
 void print_help(void);
 
 // Funcion para definir el tipo de opcion ingresado.
-action_type get_action(char* action);
+action_type get_action(const char* action);
 
 #endif

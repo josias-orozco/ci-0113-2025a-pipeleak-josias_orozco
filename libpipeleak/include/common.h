@@ -176,7 +176,7 @@ typedef struct level level_t;
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int create_level_txt(char* file_name, level_t* level);
+int create_level_txt(const char* file_name, level_t* level);
 
 /**
  * @brief Función para crear un nivel de pipeleak a partir de un archivo binario.
@@ -184,7 +184,7 @@ int create_level_txt(char* file_name, level_t* level);
  * @param level Referencia al struct de un nivel de pipeleak.
  * @return Número que representa la ejecución fallida (1) o exitosa (0) de la función.
  */
-int create_level_bin_file(char* file_name, level_t* level);
+int create_level_bin_file(const char* file_name, level_t* level);
 
 /**
  * @brief Función para crear un nivel de pipeleak a partir de una entrada estándar binaria.
@@ -213,14 +213,14 @@ void destroy_pipe_matrix(pipe_t** matrix, const uint32_t rows);
  * @param pipe_id Número hexagonal que representa la ID de la pipe.
  * @return Pipe con openings dependiendo del ID.
  */
-pipe_t id_to_pipe(uint32_t pipe_id);
+pipe_t id_to_pipe(const uint32_t pipe_id);
 
 /**
  * @brief Subrutina para imprimir un unsigned int de 4 bytes en formato hex.
  * @param number Número a imprimir.
  * @param counter Referencia a un contador de bytes impresos.
  */
-void print_hex_le(uint32_t number, int* counter);
+void print_hex_le(const uint32_t number, int* counter);
 
 /**
  * @brief Función que lee números de 4 bytes little endian en formato hex.
